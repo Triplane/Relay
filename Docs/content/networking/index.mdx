@@ -1,0 +1,30 @@
+---
+title: Networking
+description: Control cookies, redirects, proxies and TLS certificates.
+---
+
+## Overview
+
+Relay sends requests the way a browser or command-line client would, and gives you control over each part of the connection. Each workspace keeps its own cookie jar. You can decide how redirects are followed, send requests through a proxy, present client certificates, and trust your own certificate authorities.
+
+Network settings have defaults in Relay's settings. A workspace, collection, folder or request can override them, and the most specific level wins.
+
+## Topics
+
+### Cookies
+
+- [Managing cookies](./managing-cookies): View, add and edit the cookies a workspace sends and receives.
+
+### Connections
+
+- [Following redirects](./following-redirects): Choose whether Relay follows redirects, how many, and what it sends to the next location.
+- [Routing requests through a proxy](./routing-requests-through-a-proxy): Send requests directly, through the system proxy or through an HTTP or SOCKS5 proxy.
+
+### Certificates
+
+- [Using client and CA certificates](./using-client-and-ca-certificates): Present client certificates and trust your own certificate authorities.
+
+## See Also
+
+- [Configuring request settings](../requests/configuring-request-settings): Set the timeout, redirect behavior, proxy and certificate checks for a request or a group of requests.
+- [Configuring Relay settings](../customization/configuring-relay-settings): Change Relay's defaults for requests, networking, history, code export and the MCP server.

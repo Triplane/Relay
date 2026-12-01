@@ -1,0 +1,21 @@
+{
+  "title": "Scripting API",
+  "pages": [
+    "index",
+    "relay",
+    "variable-scopes",
+    "request",
+    "response",
+    "property-list",
+    "send-request",
+    "cookies",
+    "info-and-execution",
+    "test",
+    "expect",
+    "assert",
+    "console",
+    "global-functions",
+    "libraries",
+    "bru"
+  ]
+}

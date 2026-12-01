@@ -1,0 +1,177 @@
+---
+title: relay.response
+description: The response a post-response script checks, with its status, headers and body.
+---
+
+## Declaration
+
+```js
+relay.response: Response | undefined
+```
+
+## Overview
+
+Post-response scripts only. In a pre-request script, `relay.response` is `undefined`. When a request fails without a response, such as when the server can't be reached, post-response scripts don't run.
+
+```js
+const user = relay.response.json();
+
+test("Returns the user", () => {
+  relay.response.to.have.status(200);
+  relay.response.to.have.header("Content-Type", /application\/json/);
+  expect(user.email).toMatch(/@example\.com$/);
+});
+
+console.log(`Took ${relay.response.responseTime} ms`);
+```
+
+Responses that [relay.sendRequest](./send-request) passes back have the same members.
+
+## Topics
+
+### Status
+
+#### code
+
+```js
+relay.response.code: number
+```
+
+The HTTP status code, such as `200`.
+
+#### status
+
+```js
+relay.response.status: string
+```
+
+The status text, such as `"OK"`.
+
+#### reason()
+
+```js
+relay.response.reason(): string
+```
+
+Returns the status text, such as `"OK"`.
+
+### Headers and cookies
+
+#### headers
+
+```js
+relay.response.headers: PropertyList
+```
+
+The response's headers, matched without regard to case. The list is read-only. See [PropertyList](./property-list).
+
+#### cookies
+
+```js
+relay.response.cookies: PropertyList
+```
+
+Cookies the response set. See [relay.cookies](./cookies).
+
+### Body
+
+#### text()
+
+```js
+relay.response.text(): string
+```
+
+Returns the body as text.
+
+#### json(path)
+
+```js
+relay.response.json(path?: string): any
+```
+
+Parses the body as JSON, throwing if it isn't valid. With a path such as `"data.items[0].id"`, returns the value at that path, or `undefined` when there's none.
+
+#### events()
+
+```js
+relay.response.events(): { event: string, data: string, id: string | null, retry: number | null, time: number }[]
+```
+
+Returns a streamed response's server-sent events, or an empty array when the response didn't stream. `time` is the number of milliseconds after the stream opened that the event arrived.
+
+#### dataURI()
+
+```js
+relay.response.dataURI(): string
+```
+
+Returns the body as a Base64 `data:` URI with the response's MIME type.
+
+### Timing and size
+
+#### responseTime
+
+```js
+relay.response.responseTime: number
+```
+
+How long the response took to arrive, in milliseconds.
+
+#### responseSize
+
+```js
+relay.response.responseSize: number
+```
+
+The size of the response body, in bytes.
+
+#### size()
+
+```js
+relay.response.size(): { body: number, header: number, total: number }
+```
+
+Returns the body, header and total sizes, in bytes.
+
+### Assertions
+
+#### to
+
+```js
+relay.response.to: Assertion
+```
+
+Starts an assertion about the response, such as `relay.response.to.have.status(200)`. See [Response assertions](./expect#response-assertions).
+
+### Serialization
+
+#### toJSON()
+
+```js
+relay.response.toJSON(): object
+```
+
+Returns the response's `code`, `status`, `header`, `responseTime` and `responseSize` as a plain object.
+
+### Unsupported members
+
+#### stream
+
+```js
+relay.response.stream
+```
+
+Reading it throws an error. Use `text()`, or `events()` for an event stream.
+
+## Discussion
+
+`text()`, `json()` and `events()` throw an error when the body or the events are larger than 50 MB. `json()` throws a `JSONError` that says when the body is empty.
+
+`status` is the standard reason phrase for the status code, even when the server sent a different one.
+
+## See Also
+
+- [expect](./expect): A function that starts a chai or Jest-style assertion about a value.
+- [relay.request](./request): The request being sent, which pre-request scripts can change.
+- [Testing responses](../../scripts/testing-responses): Check responses automatically with tests and assertions.
+- [Receiving server-sent events](../../responses/receiving-server-sent-events): Watch an event stream as it arrives, filter its events and stop it when you're done.

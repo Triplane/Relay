@@ -1,0 +1,20 @@
+{
+  "pages": [
+    "index",
+    "---Guides---",
+    "essentials",
+    "requests",
+    "responses",
+    "websockets",
+    "workspaces",
+    "variables",
+    "authentication",
+    "networking",
+    "scripts",
+    "import-export",
+    "agents",
+    "customization",
+    "---Reference---",
+    "...reference"
+  ]
+}

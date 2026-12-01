@@ -1,0 +1,13 @@
+// Settings for every target, set as the project's base configuration. Signing and the bundle
+// identifier come from here, so a checkout builds without a team: it signs to run locally, under
+// a bundle identifier of its own.
+//
+// To sign with your team, copy Signing.local.xcconfig.example to Signing.local.xcconfig (ignored
+// by git) and fill it in.
+
+RELAY_BUNDLE_ID_PREFIX = com.example
+DEVELOPMENT_TEAM =
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = -
+
+#include? "Signing.local.xcconfig"

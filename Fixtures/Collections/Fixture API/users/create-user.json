@@ -1,0 +1,26 @@
+{
+  "body" : {
+    "json" : {
+      "_0" : "{\n  \"name\": \"Jordan\",\n  \"id\": \"{{$guid}}\"\n}"
+    }
+  },
+  "headers" : [
+
+  ],
+  "id" : "6F1A2B3C-0004-4A00-8000-000000000001",
+  "method" : "POST",
+  "name" : "Create User",
+  "order" : 1,
+  "queryParams" : [
+
+  ],
+  "scripts" : {
+    "postResponse" : "relay.collectionVariables.set('userId', relay.response.json().id);",
+    "preRequest" : "relay.variables.set('createdAt', new Date().toISOString());"
+  },
+  "settings" : {
+    "followsRedirects" : false,
+    "timeout" : 10
+  },
+  "url" : "{{baseUrl}}/users"
+}

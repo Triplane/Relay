@@ -1,0 +1,161 @@
+---
+title: import_collection
+description: Imports an OpenAPI spec, a Postman collection or a Postman environment.
+---
+
+## Overview
+
+`import_collection` imports a document and detects its format: an OpenAPI 3.0 or 3.1 spec in JSON or YAML, a Postman Collection v2.0 or v2.1, or a Postman environment. Pass the document's text as `content`, or an `http` or `https` URL to download it from. Use `url` for documents over a few megabytes.
+
+A spec or collection becomes a collection of requests. By default it goes in a new workspace, stored in Relay, along with its variables and auth:
+
+```json
+{
+  "url": "https://api.example.com/openapi.yaml"
+}
+```
+
+To add the collection to a workspace you already have, pass its `workspaceId`. The collection's variables and auth then go on the collection, where they apply only to its requests:
+
+```json
+{
+  "content": "{ \"info\": { \"name\": \"Orders\", \"schema\": \"https://schema.getpostman.com/json/collection/v2.1.0/collection.json\" }, \"item\": [] }",
+  "workspaceId": "7D1E6C2A-4F0B-4C55-9A57-3B8E2F1D9C40"
+}
+```
+
+A Postman environment is always added to an existing workspace as a new environment.
+
+## Parameters
+
+<TypeTable
+  type={{
+    content: {
+      type: 'string',
+      description: 'The document as JSON or YAML text. Give this or url.',
+    },
+    url: {
+      type: 'string',
+      description: 'An http or https URL to download the document from. Give this or content.',
+    },
+    format: {
+      type: '"auto" | "openapi" | "postman"',
+      default: '"auto"',
+      description: 'The format you expect. A value other than auto rejects documents of the other format.',
+    },
+    destination: {
+      type: '"newWorkspace" | "existingWorkspace"',
+      default: '"existingWorkspace" with workspaceId, otherwise "newWorkspace"',
+      description: 'Where a collection goes.',
+    },
+    workspaceId: {
+      type: 'string (UUID)',
+      description: 'The workspace to import into. Required for an existing workspace or an environment when Relay has more than one workspace.',
+    },
+    name: {
+      type: 'string',
+      description: 'The name of the new workspace and collection, or of the environment. Defaults to the document title.',
+    },
+  }}
+/>
+
+## Return Value
+
+For a spec or collection, `kind` is `collection`:
+
+```json
+{
+  "kind": "collection",
+  "format": "openapi",
+  "formatVersion": "3.1.0",
+  "workspaceId": "4A8C1E3F-5B7D-4920-8E6A-0C2D4F6B8A19",
+  "workspaceName": "Orders API",
+  "collectionId": "A1F3D5B7-0C2E-4A6B-8D9F-1E3C5A7B9D02",
+  "collectionName": "Orders API",
+  "requestCount": 14,
+  "folderCount": 3,
+  "baseUrl": "https://api.example.com/v2",
+  "auth": "Bearer Token",
+  "authScope": "workspace",
+  "variablesAdded": ["baseUrl", "bearerToken"],
+  "variableScope": "workspace",
+  "renamedVariables": [],
+  "warnings": []
+}
+```
+
+<TypeTable
+  type={{
+    kind: { type: '"collection"', description: 'What was imported.' },
+    format: { type: '"openapi" | "postman"', description: 'The format Relay detected.' },
+    formatVersion: { type: 'string', description: 'The spec version, such as 3.0.3, or the Postman collection version, 2.0 or 2.1.' },
+    workspaceId: { type: 'string (UUID)', description: 'The workspace that holds the collection.' },
+    workspaceName: { type: 'string', description: 'Its name.' },
+    collectionId: { type: 'string (UUID)', description: 'The new collection id.' },
+    collectionName: { type: 'string', description: 'Its name.' },
+    requestCount: { type: 'integer', description: 'How many requests were imported.' },
+    folderCount: { type: 'integer', description: 'How many folders were created.' },
+    baseUrl: { type: 'string | null', description: 'The base URL of an OpenAPI spec, or null.' },
+    auth: { type: 'string', description: 'The auth the imported requests inherit, such as Bearer Token, or Inherit when there is none.' },
+    authScope: { type: '"workspace" | "collection"', description: 'Where that auth was set.' },
+    variablesAdded: { type: 'string[]', description: 'The names of the variables the import added.' },
+    variableScope: { type: '"workspace" | "collection"', description: 'Where those variables were added.' },
+    renamedVariables: { type: 'string[]', description: 'Always empty. Kept for older clients.' },
+    warnings: { type: 'string[]', description: 'What the import left out or changed.' },
+  }}
+/>
+
+For a Postman environment, `kind` is `environment`:
+
+```json
+{
+  "kind": "environment",
+  "format": "postman",
+  "workspaceId": "7D1E6C2A-4F0B-4C55-9A57-3B8E2F1D9C40",
+  "workspaceName": "Orders API",
+  "environmentId": "C3A9F0E2-1B7D-4E8A-8F21-6D5C0B9A7E13",
+  "environmentName": "Staging",
+  "isActive": false,
+  "variablesAdded": ["baseUrl", "accessToken"],
+  "secretVariables": ["accessToken"],
+  "warnings": []
+}
+```
+
+<TypeTable
+  type={{
+    kind: { type: '"environment"', description: 'What was imported.' },
+    format: { type: '"postman"', description: 'The format Relay detected.' },
+    workspaceId: { type: 'string (UUID)', description: 'The workspace that holds the environment.' },
+    workspaceName: { type: 'string', description: 'Its name.' },
+    environmentId: { type: 'string (UUID)', description: 'The new environment id.' },
+    environmentName: { type: 'string', description: 'Its name.' },
+    isActive: { type: 'boolean', description: 'True when it became the active environment, because it’s the workspace’s first.' },
+    variablesAdded: { type: 'string[]', description: 'The names of its variables.' },
+    secretVariables: { type: 'string[]', description: 'The names of the variables Postman marked secret. Their values stay on this Mac and are never written to a workspace folder.' },
+    warnings: { type: 'string[]', description: 'What the import left out or changed.' },
+  }}
+/>
+
+## Discussion
+
+An import into a new workspace puts the collection's variables on the workspace, unless the collection has scripts, in which case they go on the collection so the scripts can read them as collection variables. `variableScope` says which. An import into an existing workspace always puts them on the collection.
+
+From a Postman collection, Relay keeps nested folders and their variables, auth at every level, request settings and pre-request and test scripts. Imported scripts don't run until you review them and click Allow in Relay. File fields in form bodies and auth types Relay doesn't have are left out, each with a warning. From an OpenAPI spec, Relay creates a folder per tag, a `baseUrl` variable and empty variables for credentials, and maps the spec's security schemes onto Relay auth.
+
+The tool returns an error when:
+
+- You give both or neither of `content` and `url`, or `url` isn't an `http` or `https` URL.
+- You pass `workspaceId` with `destination` set to `newWorkspace`, or pass `newWorkspace` for an environment.
+- Relay has more than one workspace and you don't pass `workspaceId` for an existing workspace or an environment.
+- The target workspace is read-only or unavailable.
+- The document isn't a format Relay imports, such as Swagger 2.0, Postman Collection v1, a Postman globals file or a Postman data export, or is over 20 MB.
+
+The import isn't added to any window's undo history, and no window switches to a new workspace.
+
+## See Also
+
+- [import_openapi](./import_openapi): Imports an OpenAPI 3.0 or 3.1 spec as a collection of requests.
+- [Importing OpenAPI specs](../../import-export/importing-openapi-specs): Create a collection of requests from an OpenAPI 3.0 or 3.1 spec.
+- [Importing Postman collections and environments](../../import-export/importing-postman-collections-and-environments): Bring Postman collections, with their folders, auth and scripts, and Postman environments into Relay.
+- [Supported formats](../supported-formats): The import formats, body types, auth types and limits Relay supports.

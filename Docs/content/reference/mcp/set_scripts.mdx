@@ -1,0 +1,95 @@
+---
+title: set_scripts
+description: Replaces the scripts of a request, folder or collection.
+---
+
+## Overview
+
+`set_scripts` writes the pre-request script, the post-response script or both for a request, folder or collection. Pass exactly one of `requestId`, `folderId` or `collectionId`. Only the scripts you give change, and an empty string removes one.
+
+```json
+{
+  "requestId": "5B2C8E41-9D3A-4F67-B0E8-1A4C7D2F6E95",
+  "postResponse": "test(\"returns the new order\", () => {\n  expect(relay.response.code).toBe(201);\n  relay.environment.set(\"orderId\", relay.response.json().id);\n});"
+}
+```
+
+Scripts an agent writes don't run until you review them in Relay and click Allow.
+
+## Parameters
+
+<TypeTable
+  type={{
+    requestId: {
+      type: 'string (UUID)',
+      description: 'A saved request or a draft.',
+    },
+    folderId: {
+      type: 'string (UUID)',
+      description: 'A folder, from list_requests.',
+    },
+    collectionId: {
+      type: 'string (UUID)',
+      description: 'A collection.',
+    },
+    preRequest: {
+      type: 'string',
+      description: 'The script that runs before the request is sent. An empty string removes it.',
+    },
+    postResponse: {
+      type: 'string',
+      description: 'The script that runs after the response arrives. An empty string removes it.',
+    },
+    validate: {
+      type: 'boolean',
+      default: 'true',
+      description: 'Rejects scripts with syntax errors.',
+    },
+  }}
+/>
+
+## Return Value
+
+The scripts as they are now, in the same shape as [`get_scripts`](./get_scripts) without `inherited`, plus a `note` while a script waits for your approval:
+
+```json
+{
+  "kind": "request",
+  "id": "5B2C8E41-9D3A-4F67-B0E8-1A4C7D2F6E95",
+  "name": "Create Order",
+  "preRequest": "",
+  "postResponse": "test(\"returns the new order\", () => {\n  expect(relay.response.code).toBe(201);\n  relay.environment.set(\"orderId\", relay.response.json().id);\n});",
+  "enabled": true,
+  "approved": false,
+  "note": "These scripts won't run until the user reviews them and clicks Allow in Relay's Scripts tab."
+}
+```
+
+<TypeTable
+  type={{
+    kind: { type: '"request" | "folder" | "collection"', description: 'What owns the scripts.' },
+    id: { type: 'string (UUID)', description: 'Its id.' },
+    name: { type: 'string', description: 'Its name.' },
+    preRequest: { type: 'string', description: 'The pre-request script.' },
+    postResponse: { type: 'string', description: 'The post-response script.' },
+    enabled: { type: 'boolean', description: 'False when the scripts are turned off in the Scripts tab. Writing scripts doesn’t change it.' },
+    approved: { type: 'boolean', description: 'False until you allow the scripts in Relay.' },
+    note: { type: 'string', description: 'Present while a script waits for approval.' },
+  }}
+/>
+
+## Discussion
+
+Scripts use Relay's scripting API, which follows Postman's: `relay` (also available as `pm`), `test`, `expect`, `assert`, `req` and `res`, `console`, timers, top-level `await`, `relay.sendRequest`, and libraries such as lodash, CryptoJS, moment and cheerio through `require`. Values set with `relay.environment.set`, `relay.collectionVariables.set` and `relay.globals.set` are saved. Values set with `relay.variables.set` last for one send. For the full API, see [Scripting API](../scripting).
+
+With `validate` on, Relay checks each script for syntax errors and returns the first error, with its line number, without changing anything. Turn `validate` off only to save a script you'll finish in Relay.
+
+The tool returns an error when you pass more or fewer than one id, when the id doesn't exist, when you give neither `preRequest` nor `postResponse`, or when the request, folder or collection is in a read-only or unavailable workspace. A draft's scripts can always be written.
+
+The change isn't added to any window's undo history.
+
+## See Also
+
+- [get_scripts](./get_scripts): Reads the scripts of a request, folder or collection.
+- [Allowing scripts to run](../../scripts/allowing-scripts-to-run): Review and allow scripts that changed outside Relay before they run.
+- [Scripting API](../scripting): The objects and functions available to request scripts.

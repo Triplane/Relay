@@ -1,0 +1,41 @@
+---
+title: move_item
+description: Moves a request, draft or folder, or saves a draft into a collection.
+---
+
+## Overview
+
+`move_item` moves a request, draft or folder into a collection or folder, or a request to the drafts. Moving a draft into a collection saves it there. A request moved into another workspace's collection joins that workspace.
+
+```json
+{
+  "id": "5B2C8E41-9D3A-4F67-B0E8-1A4C7D2F6E95",
+  "folderId": "E6B4A2C0-8D1F-4B37-9E5A-3C7D9F1B5A28",
+  "index": 0
+}
+```
+
+## Parameters
+
+<TypeTable
+  type={{
+    id: { type: 'string (UUID)', description: 'The request, draft or folder.', required: true },
+    collectionId: { type: 'string (UUID)', description: 'The collection to move into.' },
+    folderId: { type: 'string (UUID)', description: 'The folder to move into.' },
+    toDrafts: { type: 'boolean', description: 'Make a request a draft.' },
+    index: { type: 'integer', description: 'The position among the items there, from 0, counted after the item has left where it was. Defaults to the end.' },
+  }}
+/>
+
+## Return Value
+
+An object with `id`, `moved`, `isDraft`, and the `collectionId` and `folderId` it’s now in.
+
+## Discussion
+
+Give one of `collectionId`, `folderId` and `toDrafts`. A folder can't move inside itself or become a draft, and items can't move into or out of a read-only workspace.
+
+## See Also
+
+- [create_folder](./create_folder): Creates a folder in a collection, or a new collection.
+- [delete_item](./delete_item): Deletes a request, draft, folder or collection.

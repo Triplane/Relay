@@ -1,0 +1,32 @@
+{
+  "title": "MCP Tools",
+  "pages": [
+    "index",
+    "list_requests",
+    "get_active_workspace",
+    "get_request",
+    "update_request",
+    "send_request",
+    "get_response",
+    "list_history",
+    "add_draft",
+    "add_draft_from_curl",
+    "create_folder",
+    "move_item",
+    "rename_item",
+    "delete_item",
+    "list_variables",
+    "set_variables",
+    "get_auth",
+    "set_auth",
+    "import_collection",
+    "import_openapi",
+    "list_generators",
+    "get_generator",
+    "generate_code",
+    "test_generator",
+    "create_generator",
+    "get_scripts",
+    "set_scripts"
+  ]
+}

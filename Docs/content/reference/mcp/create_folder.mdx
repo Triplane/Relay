@@ -1,0 +1,36 @@
+---
+title: create_folder
+description: Creates a folder in a collection, or a new collection.
+---
+
+## Overview
+
+`create_folder` adds a folder at the end of a collection or a folder. With neither `collectionId` nor `folderId`, it creates a new collection in the workspace instead.
+
+```json
+{
+  "collectionId": "A1F3D5B7-0C2E-4A6B-8D9F-1E3C5A7B9D02",
+  "name": "Billing"
+}
+```
+
+## Parameters
+
+<TypeTable
+  type={{
+    name: { type: 'string', description: 'The folder or collection name.', required: true },
+    collectionId: { type: 'string (UUID)', description: 'The collection to add the folder to.' },
+    folderId: { type: 'string (UUID)', description: 'The folder to add the folder to.' },
+    workspaceId: { type: 'string (UUID)', description: 'Where a new collection goes. Required when Relay has more than one workspace.' },
+  }}
+/>
+
+## Return Value
+
+An object with `kind` (`folder` or `collection`), `id`, `name` and `workspaceId`.
+
+## See Also
+
+- [move_item](./move_item): Moves a request, draft or folder, or saves a draft into a collection.
+- [rename_item](./rename_item): Renames a request, draft, folder or collection.
+- [list_requests](./list_requests): Lists the requests and drafts in Relay, with the workspaces that hold them.

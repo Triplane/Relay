@@ -1,0 +1,17 @@
+/*!
+  Theme: Relay Earth Light
+  Colors: derived from the dark variant's hues, darkened for 4.5:1 or more on #f7f7f7
+  Two hues: uno for structure, duo for values and keywords. The .hljs color is shown as the
+  label color in Relay, and backgrounds are ignored.
+*/
+.hljs{color:#492100;background:#faf7f4}
+.hljs-subst{color:#492100}
+.hljs-attr,.hljs-attribute,.hljs-property,.hljs-title,.hljs-section,.hljs-name{color:#6b4225}
+.hljs-built_in,.hljs-type,.hljs-variable,.hljs-template-variable,.hljs-params,.hljs-selector-id,.hljs-selector-class,.hljs-selector-attr,.hljs-selector-pseudo{color:#7b563d}
+.hljs-punctuation,.hljs-operator,.hljs-tag{color:#78675c}
+.hljs-comment,.hljs-quote{color:#78706b;font-style:italic}
+.hljs-string,.hljs-regexp,.hljs-char,.hljs-link,.hljs-symbol,.hljs-bullet,.hljs-code,.hljs-addition{color:#6a4e00}
+.hljs-number,.hljs-literal,.hljs-keyword,.hljs-selector-tag,.hljs-template-tag{color:#80672f}
+.hljs-meta,.hljs-doctag,.hljs-formula,.hljs-deletion{color:#7c6f53}
+.hljs-emphasis{font-style:italic}
+.hljs-strong{font-weight:bold}

@@ -1,0 +1,21 @@
+{
+  "auth" : {
+    "mode" : "No Auth"
+  },
+  "body" : {
+    "none" : {
+
+    }
+  },
+  "headers" : [
+
+  ],
+  "id" : "6F1A2B3C-0006-4A00-8000-000000000001",
+  "method" : "DELETE",
+  "name" : "Delete User",
+  "order" : 0,
+  "queryParams" : [
+
+  ],
+  "url" : "{{baseUrl}}/users/{{userId}}"
+}

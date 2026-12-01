@@ -1,0 +1,42 @@
+{
+  "body" : {
+    "none" : {
+
+    }
+  },
+  "connection" : {
+    "webSocket" : {
+      "maximumMessageSize" : 1048576,
+      "messages" : [
+        {
+          "body" : "{\n  \"type\": \"hello\"\n}",
+          "format" : "json",
+          "id" : "6F1A2B3C-000C-4A00-8000-000000000001",
+          "name" : "Hello"
+        },
+        {
+          "body" : "ping {{userId}}",
+          "format" : "text",
+          "id" : "6F1A2B3C-000D-4A00-8000-000000000001",
+          "name" : "Text"
+        }
+      ],
+      "pingInterval" : 30,
+      "selectedMessageId" : "6F1A2B3C-000C-4A00-8000-000000000001",
+      "subprotocols" : [
+        "chat.v1"
+      ]
+    }
+  },
+  "headers" : [
+
+  ],
+  "id" : "6F1A2B3C-000B-4A00-8000-000000000001",
+  "method" : "GET",
+  "name" : "Chat Socket",
+  "order" : 1,
+  "queryParams" : [
+
+  ],
+  "url" : "{{wsUrl}}/chat"
+}

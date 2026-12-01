@@ -1,0 +1,336 @@
+---
+title: ExportRequest
+description: The resolved request a generator turns into code.
+---
+
+## Declaration
+
+```js
+function generate(req /* ExportRequest */, r) { … }
+```
+
+## Overview
+
+The first argument to [`generate`](./generate) is a plain JavaScript object describing the request as Relay would send it. Relay has already applied everything a generator shouldn't have to work out:
+
+- Variables are replaced with their values, unless Reveal Variables is off in the Preview panel's options.
+- Inherited authentication is resolved to the level that applies. Bearer, basic, Digest, NTLM, AWS Signature, OAuth 1.0 and Hawk authentication are described in `auth`, so a generator can use its client's own idiom. API keys, JWTs and OAuth 2.0 tokens arrive as ordinary headers or query parameters.
+- Turned-off rows and rows without a name are left out.
+- The request's settings are resolved from its folders, collection, workspace and Relay's defaults.
+
+A property that doesn't apply is absent rather than `null`, so test for it before you use it: `if (req.settings && !req.settings.verifiesCertificates) { … }`.
+
+For a JSON POST request, `req` looks like this:
+
+```json
+{
+  "kind": "http",
+  "name": "Create item",
+  "method": "POST",
+  "url": "https://api.example.com/items?draft=true",
+  "urlWithoutQuery": "https://api.example.com/items",
+  "urlParts": { "scheme": "https", "host": "api.example.com", "path": "/items", "query": "draft=true" },
+  "headers": [
+    { "name": "Accept", "value": "application/json" },
+    { "name": "User-Agent", "value": "Relay" },
+    { "name": "Content-Type", "value": "application/json" }
+  ],
+  "queryParams": [{ "name": "draft", "value": "true" }],
+  "body": { "type": "json", "text": "{\n  \"name\": \"Widget\"\n}", "contentType": "application/json" },
+  "auth": { "type": "bearer", "token": "abc123" },
+  "cookies": [{ "name": "session", "value": "xyz" }],
+  "settings": { "timeout": 30, "followsRedirects": true, "maximumRedirects": 10, "verifiesCertificates": true },
+  "meta": { "missingVariables": [], "variablesResolved": true }
+}
+```
+
+## Topics
+
+### Properties
+
+<TypeTable
+  type={{
+    kind: {
+      description: 'The kind of request. A generator only receives requests of its manifest\'s kind.',
+      type: "'http' | 'websocket'",
+    },
+    name: {
+      description: 'The request\'s name, or an empty string when it has none.',
+      type: 'string',
+    },
+    method: {
+      description: 'The method in uppercase, such as "POST". Always "GET" for a WebSocket request, whose handshake is a GET.',
+      type: 'string',
+    },
+    url: {
+      description: 'The absolute URL with its percent-encoded query string. A WebSocket request\'s URL keeps its ws or wss scheme. Variable tokens that weren\'t replaced stay as written, and a URL that starts with one, such as {{baseUrl}}/items, isn\'t given a scheme.',
+      type: 'string',
+    },
+    urlWithoutQuery: {
+      description: 'The URL without its query string and fragment.',
+      type: 'string',
+    },
+    urlParts: {
+      description: 'The URL\'s parts.',
+      type: 'URLParts',
+    },
+    headers: {
+      description: 'The headers in the order they were written, with their names as typed. Includes the default User-Agent, the body\'s Content-Type and a GraphQL body\'s Accept header when the request doesn\'t set its own. Leaves out the Authorization header of the auth described in auth, the Cookie header built from cookies and, for a WebSocket, the Sec-WebSocket-Protocol header built from its subprotocols.',
+      type: 'Header[]',
+    },
+    queryParams: {
+      description: 'The query parameters, decoded. They\'re already in url.',
+      type: 'Header[]',
+    },
+    body: {
+      description: 'The request body.',
+      type: 'Body',
+    },
+    auth: {
+      description: 'The authentication that applies to the request. Its type is "none" when the request sets its own Authorization header.',
+      type: 'Auth',
+    },
+    cookies: {
+      description: 'The cookies the workspace\'s cookie jar would send. Empty when the request sets its own Cookie header.',
+      type: 'Header[]',
+    },
+    settings: {
+      description: 'The timeout, redirect and certificate settings the request resolves to. Absent when Relay didn\'t resolve them, as for the sample request an AI agent\'s create_generator tool tests with.',
+      type: 'Settings | undefined',
+    },
+    webSocket: {
+      description: 'A WebSocket request\'s subprotocols, saved messages and connection settings. Absent for HTTP requests.',
+      type: 'WebSocket | undefined',
+    },
+    meta: {
+      description: 'How the request was resolved.',
+      type: 'Meta',
+    },
+  }}
+/>
+
+### URLParts
+
+<TypeTable
+  type={{
+    scheme: {
+      description: 'The scheme, such as "https" or "wss".',
+      type: 'string',
+    },
+    host: {
+      description: 'The host. When the port is a variable token, the host ends with it, as in api.example.com:{{port}}.',
+      type: 'string',
+    },
+    port: {
+      description: 'The port. Absent when the URL doesn\'t name one.',
+      type: 'number | undefined',
+    },
+    path: {
+      description: 'The percent-encoded path. At least "/".',
+      type: 'string',
+    },
+    query: {
+      description: 'The percent-encoded query string, without the leading "?". Absent when there\'s no query.',
+      type: 'string | undefined',
+    },
+  }}
+/>
+
+### Header
+
+A name and value pair, used for headers, query parameters, form fields and cookies.
+
+<TypeTable
+  type={{
+    name: { description: 'The name.', type: 'string' },
+    value: { description: 'The value.', type: 'string' },
+  }}
+/>
+
+### Body
+
+<TypeTable
+  type={{
+    type: {
+      description: 'The kind of body. A GraphQL body is "json", with graphQL set.',
+      type: "'none' | 'json' | 'form' | 'multipart' | 'raw'",
+    },
+    text: {
+      description: 'The body as text: the JSON or raw text, or the URL-encoded form. Absent for "none" and "multipart". JSON is the text as written; call relay.parseJSON to get an object with its keys in the same order.',
+      type: 'string | undefined',
+    },
+    params: {
+      description: 'The form fields of a "form" body.',
+      type: 'Header[] | undefined',
+    },
+    parts: {
+      description: 'The parts of a "multipart" body.',
+      type: 'Part[] | undefined',
+    },
+    boundary: {
+      description: 'The boundary of a "multipart" body, also named in its Content-Type header. Always "RelayFormBoundary", so the code is the same each time.',
+      type: 'string | undefined',
+    },
+    contentType: {
+      description: 'The Content-Type the body implies, whether or not the request sets the header. Absent for "none".',
+      type: 'string | undefined',
+    },
+    graphQL: {
+      description: 'The parts of a GraphQL body, whose text is the JSON payload Relay sends. Generators that don\'t know GraphQL can send text as JSON.',
+      type: 'GraphQL | undefined',
+    },
+  }}
+/>
+
+### Part
+
+<TypeTable
+  type={{
+    name: { description: 'The field name.', type: 'string' },
+    value: {
+      description: 'The field\'s value, or for a file, its path as chosen in Relay. Relay never reads the file to generate code.',
+      type: 'string',
+    },
+    isFile: { description: 'Whether the part is a file.', type: 'boolean' },
+    fileName: {
+      description: 'The file name to send. Absent for fields.',
+      type: 'string | undefined',
+    },
+    contentType: {
+      description: 'The part\'s content type. "application/octet-stream" for a file that doesn\'t set one; absent for a field that doesn\'t set one.',
+      type: 'string | undefined',
+    },
+  }}
+/>
+
+### GraphQL
+
+<TypeTable
+  type={{
+    query: { description: 'The GraphQL document.', type: 'string' },
+    variables: {
+      description: 'The variables as JSON text. Absent when blank.',
+      type: 'string | undefined',
+    },
+    operationName: {
+      description: 'The operation to run. Absent when empty.',
+      type: 'string | undefined',
+    },
+  }}
+/>
+
+### Auth
+
+Only the properties for the auth's `type` are present.
+
+<TypeTable
+  type={{
+    type: {
+      description: 'The kind of authentication. API keys, JWTs and OAuth 2.0 tokens are "none", because their headers and query parameters are already in headers and url.',
+      type: "'none' | 'bearer' | 'basic' | 'digest' | 'ntlm' | 'awsv4' | 'oauth1' | 'hawk'",
+    },
+    token: { description: 'The bearer token.', type: 'string | undefined' },
+    username: {
+      description: 'The user name for basic, digest and ntlm. For NTLM with a domain, DOMAIN\\user.',
+      type: 'string | undefined',
+    },
+    password: { description: 'The password for basic, digest and ntlm.', type: 'string | undefined' },
+    accessKeyId: { description: 'The AWS access key ID.', type: 'string | undefined' },
+    secretAccessKey: { description: 'The AWS secret access key.', type: 'string | undefined' },
+    sessionToken: { description: 'The AWS session token. Absent when there isn\'t one.', type: 'string | undefined' },
+    region: { description: 'The AWS region.', type: 'string | undefined' },
+    service: { description: 'The AWS service.', type: 'string | undefined' },
+    headers: {
+      description: 'For awsv4, oauth1 and hawk, the headers the signature adds, computed when the code was generated. Servers accept them only for a short time. When the signature goes in the query string instead, it\'s already in url and type is "none".',
+      type: 'Header[] | undefined',
+    },
+    redacted: {
+      description: 'True when Reveal Credentials is off and the credentials above have been replaced with "••••••••". Empty values stay empty. Absent otherwise.',
+      type: 'boolean | undefined',
+    },
+  }}
+/>
+
+### Settings
+
+<TypeTable
+  type={{
+    timeout: {
+      description: 'Seconds to wait for the server before failing. For a WebSocket request, the handshake\'s timeout.',
+      type: 'number',
+    },
+    followsRedirects: {
+      description: 'Whether redirects are followed. Doesn\'t apply to WebSocket requests.',
+      type: 'boolean',
+    },
+    maximumRedirects: {
+      description: 'The most redirects followed before the request fails. Doesn\'t apply to WebSocket requests.',
+      type: 'number',
+    },
+    verifiesCertificates: {
+      description: 'False when the server\'s TLS certificate isn\'t verified, as with curl --insecure.',
+      type: 'boolean',
+    },
+  }}
+/>
+
+### WebSocket
+
+<TypeTable
+  type={{
+    subprotocols: {
+      description: 'The subprotocols to offer, in order, sent as Sec-WebSocket-Protocol. Empty when the request sets that header itself, which then stays in headers.',
+      type: 'string[]',
+    },
+    messages: {
+      description: 'The saved messages, in order.',
+      type: 'Message[]',
+    },
+    selectedMessageIndex: {
+      description: 'The index in messages of the message selected in the request editor. Absent when there are no messages.',
+      type: 'number | undefined',
+    },
+    pingInterval: {
+      description: 'Seconds between automatic pings. Absent when they\'re off.',
+      type: 'number | undefined',
+    },
+    maximumMessageSize: {
+      description: 'The largest message the connection accepts, in bytes.',
+      type: 'number',
+    },
+  }}
+/>
+
+### Message
+
+<TypeTable
+  type={{
+    name: { description: 'The message\'s name.', type: 'string' },
+    format: { description: 'The message\'s format.', type: "'text' | 'json' | 'binary'" },
+    text: {
+      description: 'The message as it would be sent, with variables replaced for text and JSON. Base64 for binary.',
+      type: 'string',
+    },
+  }}
+/>
+
+### Meta
+
+<TypeTable
+  type={{
+    missingVariables: {
+      description: 'The names of variable tokens that have no value. Empty when variablesResolved is false.',
+      type: 'string[]',
+    },
+    variablesResolved: {
+      description: 'False when Reveal Variables is off, so every token in the request stays as written.',
+      type: 'boolean',
+    },
+  }}
+/>
+
+## See Also
+
+- [generate](./generate): The function that turns a request into code.
+- [relay](./helpers): The helper functions for building, quoting and encoding generated code.
+- [Generating code from requests](../../import-export/generating-code-from-requests): Turn a request into code for curl, Python, JavaScript, Swift and other languages.

@@ -1,0 +1,21 @@
+{
+  "name": "relay-docs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Relay's user docs, and the build of its Help window",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build:help": "node build-help.mjs"
+  },
+  "dependencies": {
+    "github-slugger": "2.0.0",
+    "hast-util-to-html": "9.0.5",
+    "remark-gfm": "4.0.1",
+    "remark-mdx": "3.1.1",
+    "remark-parse": "11.0.0",
+    "remark-rehype": "11.1.2",
+    "shiki": "4.5.0",
+    "unified": "11.0.5"
+  }
+}

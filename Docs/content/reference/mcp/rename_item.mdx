@@ -1,0 +1,33 @@
+---
+title: rename_item
+description: Renames a request, draft, folder or collection.
+---
+
+## Overview
+
+`rename_item` renames a request, draft, folder or collection.
+
+```json
+{
+  "id": "E6B4A2C0-8D1F-4B37-9E5A-3C7D9F1B5A28",
+  "name": "Admin"
+}
+```
+
+## Parameters
+
+<TypeTable
+  type={{
+    id: { type: 'string (UUID)', description: 'The request, draft, folder or collection.', required: true },
+    name: { type: 'string', description: 'The new name.', required: true },
+  }}
+/>
+
+## Return Value
+
+An object with `id` and `name`.
+
+## See Also
+
+- [move_item](./move_item): Moves a request, draft or folder, or saves a draft into a collection.
+- [update_request](./update_request): Changes a request or draft.

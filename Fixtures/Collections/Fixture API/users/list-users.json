@@ -1,0 +1,35 @@
+{
+  "body" : {
+    "none" : {
+
+    }
+  },
+  "documentation" : {
+    "summary" : "Lists users a page at a time.",
+    "tags" : [
+      "Users"
+    ]
+  },
+  "headers" : [
+    {
+      "key" : "Accept",
+      "value" : "application/json"
+    }
+  ],
+  "id" : "6F1A2B3C-0003-4A00-8000-000000000001",
+  "method" : "GET",
+  "name" : "List Users",
+  "order" : 0,
+  "queryParams" : [
+    {
+      "key" : "page",
+      "value" : "1"
+    },
+    {
+      "enabled" : false,
+      "key" : "limit",
+      "value" : "20"
+    }
+  ],
+  "url" : "{{baseUrl}}/users"
+}

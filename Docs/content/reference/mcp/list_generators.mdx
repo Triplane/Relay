@@ -1,0 +1,89 @@
+---
+title: list_generators
+description: Lists the code generators that can export requests as code.
+---
+
+## Overview
+
+Call `list_generators` to find the `generatorId` that [`generate_code`](./generate_code) needs. The list holds Relay's built-in generators and any you've created, in the order Relay's Preview panel shows them.
+
+Each generator has a kind. HTTP generators export HTTP requests, and WebSocket generators export WebSocket requests. A request can use only generators of its own kind.
+
+```json
+{
+  "kind": "websocket"
+}
+```
+
+## Parameters
+
+<TypeTable
+  type={{
+    kind: {
+      type: '"http" | "websocket"',
+      description: 'Lists only generators of this kind. Leave it out to list both.',
+    },
+  }}
+/>
+
+## Return Value
+
+An object with a `generators` array.
+
+```json
+{
+  "generators": [
+    {
+      "id": "raw",
+      "name": "Raw",
+      "kind": "http",
+      "group": "",
+      "language": "http",
+      "fileExtension": "http",
+      "isBuiltIn": true
+    },
+    {
+      "id": "curl",
+      "name": "cURL",
+      "kind": "http",
+      "group": "Shell",
+      "language": "shell",
+      "fileExtension": "sh",
+      "isBuiltIn": true
+    },
+    {
+      "id": "python-requests",
+      "name": "Requests",
+      "kind": "http",
+      "group": "Python",
+      "language": "python",
+      "fileExtension": "py",
+      "isBuiltIn": true
+    }
+  ]
+}
+```
+
+<TypeTable
+  type={{
+    id: { type: 'string', description: 'The generator id to pass as generatorId.' },
+    name: { type: 'string', description: 'The name shown in the Preview panel.' },
+    kind: { type: '"http" | "websocket"', description: 'The kind of request the generator exports.' },
+    group: { type: 'string', description: 'The group it’s listed under, usually a language. Empty for the Raw generators.' },
+    language: { type: 'string', description: 'The language its code is highlighted as.' },
+    fileExtension: { type: 'string', description: 'The extension used when the code is saved to a file.' },
+    isBuiltIn: { type: 'boolean', description: 'False for generators you or an agent created.' },
+  }}
+/>
+
+## Discussion
+
+A generator you create with the same id as a built-in one replaces it, so the list has one entry per id.
+
+The tool returns an error when `kind` isn't `http` or `websocket`.
+
+## See Also
+
+- [generate_code](./generate_code): Generates code that sends a request, using a code generator.
+- [create_generator](./create_generator): Saves a new JavaScript code generator.
+- [Generating code from requests](../../import-export/generating-code-from-requests): Turn a request into code for curl, Python, JavaScript, Swift and other languages.

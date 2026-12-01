@@ -1,0 +1,12 @@
+{
+  "title": "Reference",
+  "pages": [
+    "keyboard-shortcuts",
+    "scripting",
+    "generators",
+    "mcp",
+    "dynamic-variables",
+    "workspace-file-format",
+    "supported-formats"
+  ]
+}

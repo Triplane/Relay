@@ -1,0 +1,54 @@
+---
+title: list_history
+description: Lists the sends in Relay's History.
+---
+
+## Overview
+
+`list_history` lists the sends in Relay's History, newest first. Read one's response with [`get_response`](./get_response).
+
+```json
+{
+  "requestId": "5B2C8E41-9D3A-4F67-B0E8-1A4C7D2F6E95",
+  "limit": 5
+}
+```
+
+## Parameters
+
+<TypeTable
+  type={{
+    requestId: { type: 'string (UUID)', description: 'Only this request’s sends.' },
+    limit: { type: 'integer', description: 'The most entries to return, 1 to 100. Defaults to 20.' },
+  }}
+/>
+
+## Return Value
+
+An object with `entries` and `totalCount`, the number that matched.
+
+```json
+{
+  "entries": [
+    {
+      "historyId": "9A7C5E3B-1D2F-4A6B-8C0E-2F4A6C8E0B13",
+      "requestId": "5B2C8E41-9D3A-4F67-B0E8-1A4C7D2F6E95",
+      "name": "Create Order",
+      "method": "POST",
+      "url": "https://api.example.com/orders",
+      "status": 201,
+      "statusText": "Created",
+      "timeMs": 182,
+      "date": "2026-11-10T14:03:22Z"
+    }
+  ],
+  "totalCount": 1
+}
+```
+
+`failedTests` is present when any of the send's tests failed.
+
+## See Also
+
+- [get_response](./get_response): Reads a response Relay already holds, a window at a time.
+- [send_request](./send_request): Sends a request and returns its response.

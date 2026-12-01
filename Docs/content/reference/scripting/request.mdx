@@ -1,0 +1,384 @@
+---
+title: relay.request
+description: The request being sent, which pre-request scripts can change.
+---
+
+## Declaration
+
+```js
+relay.request: Request
+```
+
+## Overview
+
+In a pre-request script, `relay.request` is the request as you wrote it in the request editor: its `{{name}}` tokens aren't resolved yet, and headers that its authentication adds aren't there. Changes a script makes apply to this send only. The request in the editor, and the copy Relay keeps in history, stay as you wrote them.
+
+```js
+// Sign the request with an HMAC of its method and path.
+const secret = relay.environment.get("signingSecret") ?? "";
+const payload = relay.request.method + "\n" + relay.request.url.getPathWithQuery();
+const signature = CryptoJS.HmacSHA256(payload, secret).toString(CryptoJS.enc.Base64);
+relay.request.headers.upsert({ key: "X-Signature", value: signature });
+```
+
+In a post-response script, `relay.request` is the request that was sent, with its variables resolved, and it's read-only. A change throws an error that says the request can only be changed in a pre-request script.
+
+## Topics
+
+### Identity
+
+#### id
+
+```js
+relay.request.id: string
+```
+
+The request's id.
+
+#### name
+
+```js
+relay.request.name: string
+```
+
+The request's name.
+
+### Method and URL
+
+#### method
+
+```js
+relay.request.method: string
+```
+
+The request's HTTP method, such as `"GET"`. Assigning a method changes it for this send; Relay uppercases it, and a send with an invalid method fails.
+
+#### url
+
+```js
+relay.request.url: Url
+```
+
+The request's URL, with its parts and query parameters. Assigning a string replaces the whole URL, as `url.update()` does.
+
+### Headers
+
+#### headers
+
+```js
+relay.request.headers: PropertyList
+```
+
+The request's headers, matched without regard to case. See [PropertyList](./property-list).
+
+#### addHeader(header)
+
+```js
+relay.request.addHeader(header: { key: string, value: string } | string): void
+```
+
+Adds a header, keeping any others with the same name. Pre-request scripts only.
+
+#### upsertHeader(header)
+
+```js
+relay.request.upsertHeader(header: { key: string, value: string }): void
+```
+
+Sets a header, replacing one with the same name. Pre-request scripts only.
+
+#### removeHeader(key)
+
+```js
+relay.request.removeHeader(key: string): void
+```
+
+Removes every header named `key`. Pre-request scripts only.
+
+#### getHeaders(options)
+
+```js
+relay.request.getHeaders(options?: { ignoreCase?: boolean }): object
+```
+
+Returns the enabled headers as an object of names and values. With `ignoreCase: true`, the names are lowercased.
+
+### Query parameters
+
+#### addQueryParams(params)
+
+```js
+relay.request.addQueryParams(params: string | object | object[]): void
+```
+
+Adds query parameters, from a string such as `"page=2&limit=50"` or from `{ key, value }` objects. Pre-request scripts only.
+
+#### removeQueryParams(keys)
+
+```js
+relay.request.removeQueryParams(keys: string | string[]): void
+```
+
+Removes the query parameters with the given names. Pre-request scripts only.
+
+### Body
+
+#### body
+
+```js
+relay.request.body: RequestBody
+```
+
+The request's body. See [Request body](#request-body).
+
+### Serialization
+
+#### toJSON()
+
+```js
+relay.request.toJSON(): object
+```
+
+Returns the request as a plain object with its `id`, `name`, `method`, `url`, `header` and `body`.
+
+### Unsupported members
+
+#### auth
+
+```js
+relay.request.auth
+```
+
+Reading it throws an error. Set authentication in the request's Auth tab, or add an `Authorization` header.
+
+## URL
+
+`relay.request.url` is an object with these members. Write methods are for pre-request scripts only.
+
+### Reading the URL
+
+#### toString()
+
+```js
+url.toString(): string
+```
+
+Returns the full URL as a string, including its query parameters. `getRaw()` and the `raw` property return the same string.
+
+#### getHost()
+
+```js
+url.getHost(): string
+```
+
+Returns the host, such as `"api.example.com"`.
+
+#### getRemote()
+
+```js
+url.getRemote(): string
+```
+
+Returns the host, with the port when there is one.
+
+#### getPath()
+
+```js
+url.getPath(): string
+```
+
+Returns the path, starting with a slash.
+
+#### getQueryString()
+
+```js
+url.getQueryString(): string
+```
+
+Returns the query string, without the leading question mark.
+
+#### getPathWithQuery()
+
+```js
+url.getPathWithQuery(): string
+```
+
+Returns the path followed by the query string.
+
+### URL parts
+
+#### protocol
+
+```js
+url.protocol: string | undefined
+```
+
+The scheme, such as `"https"`.
+
+#### host
+
+```js
+url.host: string[]
+```
+
+The host, as a list of its labels.
+
+#### port
+
+```js
+url.port: string | undefined
+```
+
+The port, or `undefined` when the URL has none.
+
+#### path
+
+```js
+url.path: string[]
+```
+
+The path, as a list of its segments.
+
+#### hash
+
+```js
+url.hash: string | undefined
+```
+
+The fragment after the `#`, if any.
+
+#### query
+
+```js
+url.query: PropertyList
+```
+
+The URL's query parameters. See [PropertyList](./property-list).
+
+### Changing the URL
+
+#### update(url)
+
+```js
+url.update(url: string): void
+```
+
+Replaces the whole URL, including its query parameters.
+
+#### addQueryParams(params)
+
+```js
+url.addQueryParams(params: string | object | object[]): void
+```
+
+Adds query parameters, from a string or a list of `{ key, value }` objects.
+
+#### removeQueryParams(keys)
+
+```js
+url.removeQueryParams(keys: string | string[]): void
+```
+
+Removes the query parameters with the given names.
+
+## Request body
+
+`relay.request.body` is an object with these members. Write methods are for pre-request scripts only.
+
+A JSON body has the mode `"raw"` and the language `"json"`. A GraphQL body has the mode `"graphql"`.
+
+### Reading the body
+
+#### mode
+
+```js
+body.mode: "raw" | "urlencoded" | "formdata" | "graphql" | undefined
+```
+
+The kind of body, or `undefined` when the request has none. Assigning a mode changes the body's kind.
+
+#### raw
+
+```js
+body.raw: string | undefined
+```
+
+The body's text, for a raw body. Assigning text makes the body a raw body with that text.
+
+#### urlencoded
+
+```js
+body.urlencoded: PropertyList
+```
+
+The fields of a URL-encoded form body.
+
+#### formdata
+
+```js
+body.formdata: PropertyList
+```
+
+The fields of a multipart form body.
+
+#### graphql
+
+```js
+body.graphql: { query: string, variables: string, operationName?: string } | undefined
+```
+
+The query, the variables as JSON text, and the operation name of a GraphQL body.
+
+#### options
+
+```js
+body.options: object
+```
+
+Extra settings for the body, such as `{ raw: { language: "json" } }` for a JSON body.
+
+#### isEmpty()
+
+```js
+body.isEmpty(): boolean
+```
+
+Returns whether the body has no content.
+
+#### toString()
+
+```js
+body.toString(): string
+```
+
+Returns a raw body's text, or a URL-encoded body as a query string.
+
+### Changing the body
+
+#### update(options)
+
+```js
+body.update(options: string | object): void
+```
+
+Replaces the body, such as with `{ mode: "raw", raw: text }`.
+
+```js
+relay.request.body.update({
+  mode: "raw",
+  raw: JSON.stringify({ name: "Ada", sentAt: Date.now() }),
+  options: { raw: { language: "json" } }
+});
+```
+
+A string replaces the text of a raw body, or makes the body raw text. For a form, pass `{ mode: "urlencoded", urlencoded: [{ key, value }] }` or `{ mode: "formdata", formdata: [{ key, value }] }`, and for GraphQL pass `{ mode: "graphql", graphql: { query, variables } }`, where `variables` can be an object.
+
+## Discussion
+
+When a pre-request script gives a GET, HEAD or TRACE request a body, Relay doesn't send the body and writes a warning to the Console. Changes to `relay.request` don't affect the request's authentication, which Relay applies after the scripts run.
+
+## See Also
+
+- [PropertyList](./property-list): The list of keys and values behind headers, query parameters, form fields and cookies.
+- [relay.response](./response): The response a post-response script checks, with its status, headers and body.
+- [Running scripts before and after requests](../../scripts/running-scripts-before-and-after-requests): Add pre-request and post-response scripts to requests, folders and collections.

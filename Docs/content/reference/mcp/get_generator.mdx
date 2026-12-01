@@ -1,0 +1,66 @@
+---
+title: get_generator
+description: Returns a code generator's manifest and JavaScript source.
+---
+
+## Overview
+
+`get_generator` returns the source of a built-in generator or one you've created. Reading the built-in generator closest to the one you want is the quickest way to see how a generator uses the request and Relay's helpers.
+
+```json
+{
+  "id": "fetch"
+}
+```
+
+## Parameters
+
+<TypeTable
+  type={{
+    id: {
+      type: 'string',
+      required: true,
+      description: 'The generator id, from list_generators.',
+    },
+  }}
+/>
+
+## Return Value
+
+```json
+{
+  "id": "fetch",
+  "name": "Fetch API",
+  "kind": "http",
+  "group": "JavaScript",
+  "language": "javascript",
+  "fileExtension": "js",
+  "isBuiltIn": true,
+  "shadowsBuiltIn": false,
+  "source": "var manifest = { id: 'fetch', name: 'Fetch API', group: 'JavaScript', … };\n\nfunction generate(req, r) {\n…"
+}
+```
+
+<TypeTable
+  type={{
+    id: { type: 'string', description: 'The generator id.' },
+    name: { type: 'string', description: 'The name shown in the Preview panel.' },
+    kind: { type: '"http" | "websocket"', description: 'The kind of request the generator exports.' },
+    group: { type: 'string', description: 'The group it’s listed under, usually a language.' },
+    language: { type: 'string', description: 'The language its code is highlighted as.' },
+    fileExtension: { type: 'string', description: 'The extension used when the code is saved to a file.' },
+    isBuiltIn: { type: 'boolean', description: 'False for generators you or an agent created.' },
+    shadowsBuiltIn: { type: 'boolean', description: 'True when it’s yours and replaces a built-in generator with the same id.' },
+    source: { type: 'string', description: 'The generator’s JavaScript source.' },
+  }}
+/>
+
+## Discussion
+
+The tool returns an error when no generator has the `id` you pass. The message lists the generators there are.
+
+## See Also
+
+- [test_generator](./test_generator): Runs a code generator's source once without saving it.
+- [create_generator](./create_generator): Saves a new JavaScript code generator.
+- [Code Generator API](../generators): The manifest, request model and helpers for writing code generators.

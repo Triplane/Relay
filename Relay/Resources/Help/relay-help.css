@@ -1,0 +1,121 @@
+/* Styles the pages of the Relay Help window, which are generated from Docs/content. */
+
+:root {
+  color-scheme: light dark;
+  --text: #1d1d1f;
+  --secondary: #6e6e73;
+  --background: #ffffff;
+  --link: #0066cc;
+  --rule: #d2d2d7;
+  --fill: #f5f5f7;
+  --note: #0066cc;
+  --tip: #248a3d;
+  --important: #b25000;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #f5f5f7;
+    --secondary: #a1a1a6;
+    --background: #1e1e1e;
+    --link: #4da3ff;
+    --rule: #424245;
+    --fill: #2c2c2e;
+    --note: #4da3ff;
+    --tip: #30d158;
+    --important: #ff9f0a;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 720px;
+  padding: 20px 24px 32px;
+  background: var(--background);
+  color: var(--text);
+  font: 14px/1.5 -apple-system, system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1 { margin: 4px 0 4px; font-size: 26px; font-weight: 700; line-height: 1.2; }
+h2 { margin: 28px 0 8px; font-size: 19px; font-weight: 600; line-height: 1.25; }
+h3 { margin: 20px 0 6px; font-size: 15px; font-weight: 600; }
+h4 { margin: 16px 0 4px; font-size: 14px; font-weight: 600; }
+
+p { margin: 0 0 10px; }
+ul, ol { margin: 0 0 10px; padding-left: 22px; }
+li { margin-bottom: 4px; }
+li > p { margin-bottom: 4px; }
+
+.abstract { margin-bottom: 16px; color: var(--secondary); font-size: 15px; }
+
+code, pre { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+
+:not(pre) > code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--fill);
+}
+
+pre {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border-radius: 6px;
+  background: var(--fill);
+  line-height: 1.45;
+}
+
+pre.shiki span { color: var(--shiki-light); }
+
+@media (prefers-color-scheme: dark) {
+  pre.shiki span { color: var(--shiki-dark); }
+}
+
+kbd {
+  padding: 1px 5px;
+  font: 12px -apple-system, system-ui, sans-serif;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+table {
+  width: 100%;
+  margin: 0 0 12px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+th { font-weight: 600; }
+
+.type-name code, .type-type code { white-space: nowrap; }
+.type-required { display: block; margin-top: 2px; color: var(--secondary); font-size: 11px; }
+.type-default { margin: 4px 0 0; color: var(--secondary); }
+
+.callout {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--note);
+  border-radius: 4px;
+  background: var(--fill);
+}
+
+.callout p:last-child { margin-bottom: 0; }
+.callout-title { margin-bottom: 2px; font-weight: 600; }
+.callout-tip { border-left-color: var(--tip); }
+.callout-important { border-left-color: var(--important); }
+
+.tab-label { margin-top: 14px; }

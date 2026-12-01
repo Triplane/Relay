@@ -1,0 +1,28 @@
+{
+  "auth" : {
+    "auth" : {
+      "basic" : {
+        "password" : "{{password}}",
+        "username" : "{{user}}"
+      }
+    },
+    "mode" : "Custom"
+  },
+  "id" : "6F1A2B3C-0002-4A00-8000-000000000001",
+  "name" : "Users",
+  "order" : 0,
+  "variables" : [
+    {
+      "key" : "userId",
+      "value" : "42"
+    },
+    {
+      "key" : "user",
+      "value" : "admin"
+    },
+    {
+      "key" : "password",
+      "secret" : true
+    }
+  ]
+}

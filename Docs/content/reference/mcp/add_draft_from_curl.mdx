@@ -1,0 +1,88 @@
+---
+title: add_draft_from_curl
+description: Creates a draft request from a curl command.
+---
+
+## Overview
+
+`add_draft_from_curl` turns a curl command into a draft in Relay's sidebar, the same way File > Import > cURL Command… does. Relay parses the command and never runs it. Options Relay can't represent are reported as warnings.
+
+```json
+{
+  "command": "curl -X POST https://api.example.com/v2/orders -H 'Content-Type: application/json' -d '{\"sku\":\"A-100\",\"quantity\":2}'",
+  "name": "Create Order"
+}
+```
+
+A command whose URL starts with `ws://` or `wss://` creates a WebSocket request.
+
+## Parameters
+
+<TypeTable
+  type={{
+    command: {
+      type: 'string',
+      required: true,
+      description: 'The full curl command, starting with curl.',
+    },
+    name: {
+      type: 'string',
+      description: 'The name shown in the sidebar. Leave it out to show the URL instead.',
+    },
+    workspaceId: {
+      type: 'string (UUID)',
+      description: 'The workspace the draft belongs to. Leave it out for a draft that isn’t tied to a workspace.',
+    },
+  }}
+/>
+
+## Return Value
+
+The same object as [`add_draft`](./add_draft):
+
+```json
+{
+  "draftId": "2E6A9C13-7B4F-4D08-A5E1-9F3B7D2C6A80",
+  "name": "Create Order",
+  "method": "POST",
+  "kind": "http",
+  "url": "https://api.example.com/v2/orders",
+  "workspaceId": null,
+  "workspaceName": null,
+  "warnings": []
+}
+```
+
+<TypeTable
+  type={{
+    draftId: { type: 'string (UUID)', description: 'The new draft id.' },
+    name: { type: 'string', description: 'The name shown in the sidebar.' },
+    method: { type: 'string', description: 'The method the draft uses.' },
+    kind: { type: 'string', description: 'http or websocket.' },
+    url: { type: 'string', description: 'The URL without its query string, which is now in the draft query parameters.' },
+    workspaceId: { type: 'string (UUID) | null', description: 'The draft workspace, or null when it isn’t tied to one.' },
+    workspaceName: { type: 'string | null', description: 'The name of that workspace.' },
+    warnings: { type: 'string[]', description: 'Options Relay ignored or couldn’t represent.' },
+  }}
+/>
+
+## Discussion
+
+The command is read like a shell would read it, with single, double and `$'…'` quotes and backslash line continuations. Relay maps the options it can, such as `-X`, `-H`, `-d`, `--json`, `-F`, `-u`, `-b`, `-L`, `-k` and `-m`, onto the draft's method, headers, body, auth and settings. Options that only control how curl runs, such as `-s` or `-v`, are ignored with a warning.
+
+The tool returns an error, with the reason, when the command:
+
+- Doesn't start with `curl` or has no URL.
+- Has more than one URL, or uses `--next`.
+- Uses shell command substitution: backticks or `$(…)` outside single quotes.
+- Reads a body, header, cookie or credentials from a file or standard input.
+- Mixes `--data` and `--form` bodies.
+- Uses an option Relay doesn't support.
+
+For the options Relay supports, see [Importing cURL commands](../../import-export/importing-curl-commands).
+
+## See Also
+
+- [add_draft](./add_draft): Creates a draft request from a URL, method, headers, body and settings.
+- [Importing cURL commands](../../import-export/importing-curl-commands): Turn a cURL command into a draft request.
+- [Supported formats](../supported-formats): The import formats, body types, auth types and limits Relay supports.

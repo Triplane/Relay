@@ -1,0 +1,17 @@
+/*!
+  Theme: Relay Forest Dark
+  Colors: Atom's DuoTone Forest palette (uno-1…5, duo-1…3)
+  Two hues: uno for structure, duo for values and keywords. The .hljs color is shown as the
+  label color in Relay, and backgrounds are ignored.
+*/
+.hljs{color:#ddf8dd;background:#2a2d2a}
+.hljs-subst{color:#ddf8dd}
+.hljs-attr,.hljs-attribute,.hljs-property,.hljs-title,.hljs-section,.hljs-name{color:#a9bca9}
+.hljs-built_in,.hljs-type,.hljs-variable,.hljs-template-variable,.hljs-params,.hljs-selector-id,.hljs-selector-class,.hljs-selector-attr,.hljs-selector-pseudo{color:#869886}
+.hljs-punctuation,.hljs-operator,.hljs-tag{color:#738273}
+.hljs-comment,.hljs-quote{color:#585f58;font-style:italic}
+.hljs-string,.hljs-regexp,.hljs-char,.hljs-link,.hljs-symbol,.hljs-bullet,.hljs-code,.hljs-addition{color:#e7f98b}
+.hljs-number,.hljs-literal,.hljs-keyword,.hljs-selector-tag,.hljs-template-tag{color:#99a659}
+.hljs-meta,.hljs-doctag,.hljs-formula,.hljs-deletion{color:#747a52}
+.hljs-emphasis{font-style:italic}
+.hljs-strong{font-weight:bold}

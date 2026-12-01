@@ -1,0 +1,14 @@
+{
+  "name": "relay-dynamic-variable-data",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build inputs for the word lists behind Relay's Postman-style dynamic variables ({{$randomFirstName}} and the rest). Run ./build.sh to regenerate Relay/Resources/DynamicVariables/relay-dynamic-data-en.json.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "./build.sh"
+  },
+  "dependencies": {
+    "@faker-js/faker": "5.5.3",
+    "postman-collection": "5.3.1"
+  }
+}

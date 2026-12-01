@@ -1,0 +1,560 @@
+---
+title: expect
+description: A function that starts a chai or Jest-style assertion about a value.
+---
+
+## Declaration
+
+```js
+expect(value: any, message?: string): Assertion
+relay.expect(value: any, message?: string): Assertion
+```
+
+## Overview
+
+`expect` is chai's `expect`, with Jest's matchers and Postman's response assertions added. An assertion that fails throws an error, so put assertions inside a [test](./test) to record them as a result rather than stop the script.
+
+```js
+test("Returns a page of users", () => {
+  const body = relay.response.json();
+
+  // chai style
+  expect(body.users).to.be.an("array").that.is.not.empty;
+  expect(body.page).to.equal(1);
+
+  // Jest style
+  expect(body.users[0]).toHaveProperty("email");
+  expect(body.total).toBeGreaterThanOrEqual(body.users.length);
+});
+```
+
+Pass `message` to put your own text at the start of the failure message. Every chai 4 assertion works, including ones not listed here.
+
+## Topics
+
+### Starting an assertion
+
+#### expect(value, message)
+
+```js
+expect(value: any, message?: string): Assertion
+```
+
+Starts an assertion about `value`.
+
+#### expect.fail(message)
+
+```js
+expect.fail(message?: string): never
+```
+
+Fails with `message`.
+
+### Chains and flags
+
+#### Language chains
+
+```js
+to be been is that which and has have with at of same but does still also
+```
+
+Chain words for readability, which don't change the assertion.
+
+#### not
+
+```js
+assertion.not: Assertion
+```
+
+Negates the assertions that follow.
+
+#### deep
+
+```js
+assertion.deep: Assertion
+```
+
+Makes the assertions that follow compare contents recursively instead of by identity.
+
+#### nested
+
+```js
+assertion.nested: Assertion
+```
+
+Lets the property and include assertions that follow use dotted paths.
+
+#### own
+
+```js
+assertion.own: Assertion
+```
+
+Makes the property and include assertions that follow ignore inherited properties.
+
+#### ordered
+
+```js
+assertion.ordered: Assertion
+```
+
+Makes the members assertion that follows require the same order.
+
+#### any
+
+```js
+assertion.any: Assertion
+```
+
+Makes the keys assertion that follows pass with at least one of the keys.
+
+#### all
+
+```js
+assertion.all: Assertion
+```
+
+Makes the keys assertion that follows require all of the keys and no others.
+
+### Value checks
+
+#### ok
+
+```js
+assertion.ok
+```
+
+Asserts that the value is truthy. For a response, asserts that its status is 200.
+
+#### true, false, null, undefined, NaN
+
+```js
+assertion.true
+assertion.false
+assertion.null
+assertion.undefined
+assertion.NaN
+```
+
+Asserts that the value is `true`, `false`, `null`, `undefined` or `NaN`.
+
+#### exist
+
+```js
+assertion.exist
+```
+
+Asserts that the value is neither `null` nor `undefined`.
+
+#### empty
+
+```js
+assertion.empty
+```
+
+Asserts that a string, array, map, set or object has no contents.
+
+### Comparisons
+
+#### equal(value)
+
+```js
+assertion.equal(value: any)
+```
+
+Asserts that the value `===` `value`, or has equal contents after `deep`.
+
+#### eql(value)
+
+```js
+assertion.eql(value: any)
+```
+
+Asserts that the value has contents equal to `value`, compared recursively.
+
+#### include(value)
+
+```js
+assertion.include(value: any)
+```
+
+Asserts that a string, array or object includes `value`. `contain(value)` does the same.
+
+#### a(type)
+
+```js
+assertion.a(type: string)
+```
+
+Asserts that the value's type is `type`, such as `"string"` or `"array"`. `an(type)` does the same.
+
+#### property(name, value)
+
+```js
+assertion.property(name: string, value?: any)
+```
+
+Asserts that the value has the named property, equal to `value` when given.
+
+#### lengthOf(length)
+
+```js
+assertion.lengthOf(length: number)
+```
+
+Asserts that the value's length or size is `length`.
+
+#### match(regexp)
+
+```js
+assertion.match(regexp: RegExp)
+```
+
+Asserts that the value matches `regexp`.
+
+#### string(text)
+
+```js
+assertion.string(text: string)
+```
+
+Asserts that the string contains `text`.
+
+#### keys(…keys)
+
+```js
+assertion.keys(...keys: string[])
+```
+
+Asserts that the object has exactly the given keys, or some of them after `any`.
+
+#### members(list)
+
+```js
+assertion.members(list: any[])
+```
+
+Asserts that the array has the same members as `list`.
+
+#### oneOf(list)
+
+```js
+assertion.oneOf(list: any[])
+```
+
+Asserts that the value is one of the items in `list`.
+
+#### above(number)
+
+```js
+assertion.above(number: number)
+```
+
+Asserts that the value is greater than `number`.
+
+#### below(number)
+
+```js
+assertion.below(number: number)
+```
+
+Asserts that the value is less than `number`.
+
+#### least(number)
+
+```js
+assertion.least(number: number)
+```
+
+Asserts that the value is greater than or equal to `number`.
+
+#### most(number)
+
+```js
+assertion.most(number: number)
+```
+
+Asserts that the value is less than or equal to `number`.
+
+#### within(start, finish)
+
+```js
+assertion.within(start: number, finish: number)
+```
+
+Asserts that the value is between `start` and `finish`, inclusive.
+
+#### closeTo(expected, delta)
+
+```js
+assertion.closeTo(expected: number, delta: number)
+```
+
+Asserts that the value is within `delta` of `expected`.
+
+#### instanceOf(constructor)
+
+```js
+assertion.instanceOf(constructor: Function)
+```
+
+Asserts that the value is an instance of `constructor`.
+
+#### satisfy(fn)
+
+```js
+assertion.satisfy(fn: (value: any) => boolean)
+```
+
+Asserts that `fn` returns `true` for the value.
+
+#### throw(error)
+
+```js
+assertion.throw(error?: Error | Function | string | RegExp)
+```
+
+Asserts that the function throws, optionally a matching error.
+
+### Jest matchers
+
+#### toBe(value)
+
+```js
+expect(actual).toBe(value: any)
+```
+
+Expects the value to be `value`, compared with `Object.is`.
+
+#### toEqual(value)
+
+```js
+expect(actual).toEqual(value: any)
+```
+
+Expects the value to have contents equal to `value`, compared recursively and ignoring properties that are `undefined`.
+
+#### toStrictEqual(value)
+
+```js
+expect(actual).toStrictEqual(value: any)
+```
+
+Expects the value to equal `value`, also comparing `undefined` properties and types.
+
+#### toContain(item)
+
+```js
+expect(actual).toContain(item: any)
+```
+
+Expects a string or array to contain `item`.
+
+#### toContainEqual(item)
+
+```js
+expect(actual).toContainEqual(item: any)
+```
+
+Expects an array to contain an element with contents equal to `item`.
+
+#### toBeTruthy(), toBeFalsy()
+
+```js
+expect(actual).toBeTruthy()
+expect(actual).toBeFalsy()
+```
+
+Expects the value to be truthy, or falsy.
+
+#### toBeNull(), toBeUndefined(), toBeDefined(), toBeNaN()
+
+```js
+expect(actual).toBeNull()
+expect(actual).toBeUndefined()
+expect(actual).toBeDefined()
+expect(actual).toBeNaN()
+```
+
+Expects the value to be `null`, to be `undefined`, not to be `undefined`, or to be `NaN`.
+
+#### toBeInstanceOf(constructor)
+
+```js
+expect(actual).toBeInstanceOf(constructor: Function)
+```
+
+Expects the value to be an instance of `constructor`.
+
+#### toHaveProperty(path, value)
+
+```js
+expect(actual).toHaveProperty(path: string | string[], value?: any)
+```
+
+Expects the object to have a property at `path`, such as `"data.items[0].id"`, equal to `value` when given.
+
+#### toMatch(pattern)
+
+```js
+expect(actual).toMatch(pattern: RegExp | string)
+```
+
+Expects the string to match a regular expression or contain a string.
+
+#### toMatchObject(object)
+
+```js
+expect(actual).toMatchObject(object: object)
+```
+
+Expects the object to contain `object`'s properties, compared recursively.
+
+#### toBeGreaterThan(number), toBeGreaterThanOrEqual(number)
+
+```js
+expect(actual).toBeGreaterThan(number: number)
+expect(actual).toBeGreaterThanOrEqual(number: number)
+```
+
+Expects the value to be greater than, or greater than or equal to, `number`.
+
+#### toBeLessThan(number), toBeLessThanOrEqual(number)
+
+```js
+expect(actual).toBeLessThan(number: number)
+expect(actual).toBeLessThanOrEqual(number: number)
+```
+
+Expects the value to be less than, or less than or equal to, `number`.
+
+#### toBeCloseTo(number, digits)
+
+```js
+expect(actual).toBeCloseTo(number: number, digits?: number)
+```
+
+Expects the value to equal `number`, rounded to `digits` decimal places (2 by default).
+
+#### toHaveLength(length)
+
+```js
+expect(actual).toHaveLength(length: number)
+```
+
+Expects the value's length to be `length`.
+
+#### toThrow(error)
+
+```js
+expect(fn).toThrow(error?: string | RegExp | Function | Error)
+```
+
+Expects the function to throw, optionally an error whose message contains a string, matches a regular expression, or that's an instance of a class.
+
+Put `.not` before a Jest matcher to negate it, as in `expect(value).not.toBeNull()`.
+
+### Response assertions
+
+These assertions apply to a response, such as `relay.response` or a response from `relay.sendRequest`. Write them after `relay.response.to` or `expect(response).to`, with chain words such as `have` and `be`.
+
+```js
+relay.response.to.have.status(201);
+relay.response.to.be.json;
+relay.response.to.have.jsonBody("data.id");
+relay.response.to.not.be.error;
+```
+
+#### status(code)
+
+```js
+response.to.have.status(code: number | string)
+```
+
+Asserts that the response's status code is `code`, or its status text when given a string.
+
+#### header(name, value)
+
+```js
+response.to.have.header(name: string, value?: string | RegExp)
+```
+
+Asserts that the response has the header `name`, equal to `value` or matching it when given.
+
+#### body(value)
+
+```js
+response.to.have.body(value?: string | RegExp | object)
+```
+
+Asserts that the response has a body. With a string, asserts that the body is that text; with a regular expression, that the body matches it; and with an object, that the JSON body equals it.
+
+#### jsonBody(path, value)
+
+```js
+response.to.have.jsonBody(path?: string | object, value?: any)
+```
+
+Asserts that the body is valid JSON. With a path, asserts that the JSON body has a value at `path`, equal to `value` when given. With an object, asserts that the JSON body equals it.
+
+#### jsonSchema(schema, options)
+
+```js
+response.to.have.jsonSchema(schema: object, options?: object)
+```
+
+Asserts that the JSON body is valid against a JSON Schema, checked with Ajv 6 (draft-07). `options` are Ajv options; the failure message lists every error.
+
+#### responseTime(ms)
+
+```js
+response.to.have.responseTime(ms: number)
+```
+
+Asserts that the response took at most `ms` milliseconds.
+
+#### json
+
+```js
+response.to.be.json
+```
+
+Asserts that the response body is valid JSON.
+
+#### withBody
+
+```js
+response.to.be.withBody
+```
+
+Asserts that the response has a body.
+
+#### Status classes
+
+```js
+response.to.be.success
+```
+
+Each of these properties asserts that the response's status is in a class or is one code.
+
+| Property | Status |
+|---|---|
+| `ok` | 200 |
+| `success` | 2xx |
+| `info` | 1xx |
+| `redirection` | 3xx |
+| `clientError` | 4xx |
+| `serverError` | 5xx |
+| `error` | 4xx or 5xx |
+| `accepted` | 202 |
+| `badRequest` | 400 |
+| `unauthorized` | 401 |
+| `forbidden` | 403 |
+| `notFound` | 404 |
+| `rateLimited` | 429 |
+
+## See Also
+
+- [test](./test): A function that runs a named check and records whether it passed.
+- [assert](./assert): chai's assert functions, recorded as soft assertions outside a test.
+- [Testing responses](../../scripts/testing-responses): Check responses automatically with tests and assertions.

@@ -1,0 +1,149 @@
+---
+title: Info and execution
+description: Details of the current send, and controls for skipping the request.
+---
+
+## Declaration
+
+```js
+relay.info
+relay.execution
+relay.iterationData
+```
+
+## Overview
+
+`relay.info` tells a script which request it's running for and in which phase, which helps a collection or folder script that runs for many requests. `relay.execution` controls the send, such as skipping it.
+
+```js
+// In a collection's pre-request script: skip requests until there's a token.
+if (relay.info.requestName !== "Log In" && !relay.environment.get("token")) {
+  console.warn("No token yet. Send Log In first.");
+  relay.execution.skipRequest();
+}
+```
+
+Relay sends one request at a time and has no collection runner, so the members for iterations and run order have fixed values or no effect.
+
+## Topics
+
+### Run details
+
+#### info.eventName
+
+```js
+relay.info.eventName: "prerequest" | "test"
+```
+
+The phase that's running: `"prerequest"` for a pre-request script or `"test"` for a post-response script.
+
+#### info.requestName
+
+```js
+relay.info.requestName: string
+```
+
+The name of the request being sent.
+
+#### info.requestId
+
+```js
+relay.info.requestId: string
+```
+
+The id of the request being sent.
+
+#### info.collectionName
+
+```js
+relay.info.collectionName: string | undefined
+```
+
+The name of the request's collection, or `undefined` for a draft.
+
+#### info.iteration
+
+```js
+relay.info.iteration: number
+```
+
+The collection runner's iteration, which is always `0`.
+
+#### info.iterationCount
+
+```js
+relay.info.iterationCount: number
+```
+
+The collection runner's number of iterations, which is always `1`.
+
+### Controlling the send
+
+#### execution.skipRequest()
+
+```js
+relay.execution.skipRequest(): void
+```
+
+Stops the request from being sent. Pre-request scripts only.
+
+#### execution.setNextRequest(name)
+
+```js
+relay.execution.setNextRequest(name: string | null): void
+```
+
+Picks the collection runner's next request; it has no effect on a single send.
+
+#### execution.location
+
+```js
+relay.execution.location: string[]
+```
+
+The path of the item that's running, which is always empty.
+
+### Iteration data
+
+#### iterationData.get(key)
+
+```js
+relay.iterationData.get(key: string): undefined
+```
+
+Returns the value of `key` in the iteration's data, which is always `undefined`.
+
+#### iterationData.has(key)
+
+```js
+relay.iterationData.has(key: string): boolean
+```
+
+Returns whether the iteration's data has `key`, which is always `false`.
+
+#### iterationData.toObject()
+
+```js
+relay.iterationData.toObject(): object
+```
+
+Returns the iteration's data as an object, which is always empty.
+
+#### iterationData.replaceIn(text)
+
+```js
+relay.iterationData.replaceIn(text: string): string
+```
+
+Returns `text` unchanged.
+
+## Discussion
+
+When a script calls `skipRequest()`, the script carries on to its end, but the pre-request scripts after it don't run and Relay doesn't send the request. Relay records the attempt in history as a failed response with the status text "Skipped by a pre-request script", and post-response scripts don't run. Calling `skipRequest()` in a post-response script throws an error.
+
+The first time a script calls `setNextRequest()` in a send, Relay writes a note to the Console that it has no effect. `relay.iterationData.set()`, `unset()` and `clear()` throw an error.
+
+## See Also
+
+- [relay](./relay): The root object of the scripting API, also available as `pm`.
+- [Migrating scripts from Postman and Bruno](../../scripts/migrating-scripts-from-postman-and-bruno): Run your existing Postman and Bruno scripts in Relay and learn what's different.

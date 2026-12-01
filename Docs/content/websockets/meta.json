@@ -1,0 +1,8 @@
+{
+  "title": "WebSockets",
+  "pages": [
+    "index",
+    "connecting-to-a-websocket-server",
+    "sending-and-receiving-messages"
+  ]
+}

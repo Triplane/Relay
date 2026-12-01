@@ -1,0 +1,118 @@
+---
+title: create_generator
+description: Saves a new JavaScript code generator.
+---
+
+## Overview
+
+`create_generator` saves a code generator written in JavaScript. Once it's saved, it appears in Relay's Preview panel and in the Exporters pane of Relay's settings, and [`generate_code`](./generate_code) can use it.
+
+The source declares a top-level `manifest` object and a top-level `generate(req, r)` function that returns the code as a string. `req` is the request, with its variables and auth resolved, and `r` is Relay's helper namespace.
+
+```json
+{
+  "source": "var manifest = { id: 'httpie-short', name: 'HTTPie (short)', group: 'Shell', language: 'shell', fileExtension: 'sh' };\n\nfunction generate(req, r) {\n  var b = r.builder(' ');\n  b.add('http').add(req.method).add(r.q.shell(req.url));\n  r.allHeaders(req).forEach(function (h) { b.add(r.q.shell(h.name + ':' + h.value)); });\n  return b.join();\n}\n"
+}
+```
+
+Before saving, Relay runs the generator against the same sample requests as [`test_generator`](./test_generator) and rejects it if it fails on any of them. It doesn't compile or run the generated code. To try a generator without saving it, use [`test_generator`](./test_generator), and to start from a built-in generator's source, use [`get_generator`](./get_generator).
+
+## Parameters
+
+<TypeTable
+  type={{
+    source: {
+      type: 'string',
+      required: true,
+      description: 'The generator JavaScript source, up to 512 KB.',
+    },
+    id: {
+      type: 'string',
+      description: 'The id you expect. When given, it must match manifest.id.',
+    },
+    overwrite: {
+      type: 'boolean',
+      default: 'false',
+      description: 'Replaces an existing generator with the same id. Replacing a built-in generator hides it behind yours.',
+    },
+    testGenerate: {
+      type: 'boolean',
+      default: 'true',
+      description: 'Runs the generator before saving and rejects it if it fails.',
+    },
+    testRequestId: {
+      type: 'string (UUID)',
+      description: 'A request of the generator kind to test against instead of the samples.',
+    },
+  }}
+/>
+
+### Manifest
+
+<TypeTable
+  type={{
+    id: { type: 'string', required: true, description: 'The generator id. It starts with a letter or digit and uses only letters, digits, periods, underscores and hyphens, up to 64 characters.' },
+    name: { type: 'string', required: true, description: 'The name shown in the Preview panel.' },
+    group: { type: 'string', default: '""', description: 'The group it’s listed under, usually a language.' },
+    language: { type: 'string', default: '"plaintext"', description: 'The language its code is highlighted as.' },
+    fileExtension: { type: 'string', default: '"txt"', description: 'The extension used when the code is saved to a file.' },
+    order: { type: 'number', default: '0', description: 'Sorts generators within a group, and groups by their lowest member.' },
+    kind: { type: '"http" | "websocket"', default: '"http"', description: 'The kind of request the generator exports.' },
+  }}
+/>
+
+## Return Value
+
+```json
+{
+  "id": "httpie-short",
+  "name": "HTTPie (short)",
+  "kind": "http",
+  "group": "Shell",
+  "language": "shell",
+  "fileExtension": "sh",
+  "replaced": false,
+  "shadowsBuiltIn": false,
+  "testOutputPreview": "http POST 'https://api.example.com/v1/items?verbose=true' 'Accept:application/json' 'User-Agent:Relay' 'Content-Type:application/json'",
+  "testedWith": ["JSON POST", "GET with bearer auth", "Form with Basic auth", "Multipart with cookies", "Custom method with a raw body"],
+  "warnings": [
+    "JSON POST: The request has a json body, but none of it appears in the output. …"
+  ],
+  "verificationNote": "Relay ran the generator and checked the text of its output. It didn't compile or run the generated code, …"
+}
+```
+
+<TypeTable
+  type={{
+    id: { type: 'string', description: 'The saved generator id.' },
+    name: { type: 'string', description: 'Its name.' },
+    kind: { type: '"http" | "websocket"', description: 'The kind of request it exports.' },
+    group: { type: 'string', description: 'Its group.' },
+    language: { type: 'string', description: 'Its language.' },
+    fileExtension: { type: 'string', description: 'Its file extension.' },
+    replaced: { type: 'boolean', description: 'True when it replaced a generator with the same id.' },
+    shadowsBuiltIn: { type: 'boolean', description: 'True when it hides a built-in generator with the same id.' },
+    testOutputPreview: { type: 'string', description: 'The first 2,000 characters of the output for the first test request. Present only when the generator was tested.' },
+    testedWith: { type: 'string[]', description: 'The names of the requests it was tested against. Present only when the generator was tested.' },
+    warnings: { type: 'string[]', description: 'Likely mistakes spotted in the test output, as test_generator reports them. Present only when the generator was tested.' },
+    verificationNote: { type: 'string', description: 'What the test checked: the output’s text, not whether it compiles or runs. Present only when the generator was tested.' },
+  }}
+/>
+
+## Discussion
+
+A WebSocket generator sets `kind: 'websocket'` in its manifest and is offered only for WebSocket requests. Its `req` has the method GET, a `ws://` or `wss://` URL, no body, and a `webSocket` object with the request's subprotocols, saved messages, selected message, ping interval and maximum message size.
+
+To see how a built-in generator is written, call [`get_generator`](./get_generator). For the full request model and helpers, see [Code Generator API](../generators). The manifest and `generate` can be declared with `var`, `let`, `const` or `function`.
+
+The tool returns an error when the source is empty or larger than 512 KB, when it contains `[redacted]` or `••••••••` (the placeholders Relay shows an agent instead of a credential, which a generator never receives), when the manifest has no `id` or an invalid one, when `id` doesn't match the manifest's, when the id is already in use and `overwrite` isn't `true` (the message suggests an unused id), or when the test run fails on any request (the message names them). Nothing is saved when it returns an error.
+
+To delete a generator, select it in the Exporters pane of Relay's settings and click the Delete Generator button (−). Deleting a generator that replaced a built-in one brings the built-in one back.
+
+## See Also
+
+- [Code Generator API](../generators): The manifest, request model and helpers for writing code generators.
+- [Creating a custom code generator](../../import-export/creating-a-custom-code-generator): Write a JavaScript generator that turns requests into code in the form you need.
+- [test_generator](./test_generator): Runs a code generator's source once without saving it.
+- [get_generator](./get_generator): Returns a code generator's manifest and JavaScript source.
+- [list_generators](./list_generators): Lists the code generators that can export requests as code.

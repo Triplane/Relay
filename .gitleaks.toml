@@ -1,0 +1,31 @@
+# gitleaks rules for RelayOSS: the default rules, with narrow exceptions for known non-secrets.
+# Allow a test file by path only when its keys are deliberately fake; prefer an exact string.
+title = "RelayOSS"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Tests whose keys, tokens and passwords are fake or from RFC examples"
+paths = [
+  '''^RelayTests/OAuth1Tests\.swift$''',
+  '''^RelayTests/JWTAuthTests\.swift$''',
+  '''^RelayTests/HawkTests\.swift$''',
+  '''^RelayTests/CodeGeneratorTests\.swift$''',
+  '''^RelayTests/CurlCommandParserTests\.swift$''',
+  '''^RelayTests/Connections/WebSocketCodeGenerationTests\.swift$''',
+]
+
+[[allowlists]]
+description = "Faker's word lists (dynamic variables), not credentials"
+paths = ['''^Relay/Resources/DynamicVariables/relay-dynamic-data-en\.json$''']
+
+[[allowlists]]
+description = "The sample Sec-WebSocket-Key from RFC 6455"
+regexTarget = "match"
+regexes = ['''dGhlIHNhbXBsZSBub25jZQ==''']
+
+[[allowlists]]
+description = "Help text naming the PEM headers a JWT key may have"
+regexTarget = "match"
+regexes = ['''-----BEGIN RSA PRIVATE KEY----- or -----BEGIN PRIVATE KEY----- line''']

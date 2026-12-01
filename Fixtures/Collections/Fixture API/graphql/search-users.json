@@ -1,0 +1,22 @@
+{
+  "body" : {
+    "graphQL" : {
+      "_0" : {
+        "operationName" : "Search",
+        "query" : "query Search($term: String!) {\n  users(search: $term) {\n    id\n    name\n  }\n}",
+        "variables" : "{\n  \"term\": \"{{searchTerm}}\"\n}"
+      }
+    }
+  },
+  "headers" : [
+
+  ],
+  "id" : "6F1A2B3C-0008-4A00-8000-000000000001",
+  "method" : "POST",
+  "name" : "Search Users",
+  "order" : 0,
+  "queryParams" : [
+
+  ],
+  "url" : "{{baseUrl}}/graphql"
+}

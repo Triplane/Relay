@@ -1,0 +1,55 @@
+---
+title: get_active_workspace
+description: Returns the workspace of the Relay window you used last.
+---
+
+## Overview
+
+Each Relay window shows its own workspace, so MCP has no current workspace. When you ask an agent to work in "the workspace I'm in", it calls `get_active_workspace` and passes the result's `workspaceId` to the tools that take one, such as [`import_collection`](./import_collection) and [`add_draft`](./add_draft).
+
+The tool takes no arguments.
+
+## Parameters
+
+None.
+
+## Return Value
+
+```json
+{
+  "workspaceId": "7D1E6C2A-4F0B-4C55-9A57-3B8E2F1D9C40",
+  "name": "Orders API",
+  "activeEnvironmentId": "C3A9F0E2-1B7D-4E8A-8F21-6D5C0B9A7E13",
+  "activeEnvironment": "Staging",
+  "workspaceCount": 3,
+  "isFallback": false,
+  "location": "relay",
+  "readOnly": false
+}
+```
+
+<TypeTable
+  type={{
+    workspaceId: { type: 'string (UUID)', description: 'The workspace id to pass to other tools.' },
+    name: { type: 'string', description: 'The workspace name.' },
+    activeEnvironmentId: { type: 'string (UUID) | null', description: 'The id of the active environment, or null when none is active.' },
+    activeEnvironment: { type: 'string | null', description: 'The name of the active environment.' },
+    workspaceCount: { type: 'integer', description: 'How many workspaces Relay has.' },
+    isFallback: { type: 'boolean', description: 'True when no window has been used yet, or its workspace is gone, and the first workspace is returned instead.' },
+    location: { type: 'string', description: 'relay for a workspace stored inside Relay, or the path of the folder that holds it.' },
+    readOnly: { type: 'boolean', description: 'True while files in the workspace folder can’t be read.' },
+    unavailable: { type: 'string', description: 'Present only when Relay can’t find or open the workspace, with the reason.' },
+  }}
+/>
+
+## Discussion
+
+The workspace is the one shown in the Relay window that was last the key window, and it's remembered when Relay quits. When `isFallback` is `true`, the agent should confirm the workspace with you before writing to it.
+
+When `readOnly` is `true` or `unavailable` is present, tools that write to the workspace return an error until you fix its files or locate it in Relay.
+
+## See Also
+
+- [list_requests](./list_requests): Lists the requests and drafts in Relay, with the workspaces that hold them.
+- [Working with Relay from an agent](../../agents/working-with-relay-from-an-agent): Learn what an agent can do in Relay and how its changes reach your workspaces.
+- [Resolving workspace file issues](../../workspaces/resolving-workspace-file-issues): Fix a workspace that's read-only or can't be found because of problems with its files.

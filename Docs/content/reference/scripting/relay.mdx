@@ -1,0 +1,192 @@
+---
+title: relay
+description: The root object of the scripting API, also available as `pm`.
+---
+
+## Declaration
+
+```js
+relay
+```
+
+## Overview
+
+Every request script has access to the `relay` global object. It holds the variable scopes, the request being sent, the response, and functions for testing and for sending other requests. `pm` is the same object, so `pm.environment.get("token")` and `relay.environment.get("token")` do the same thing, and scripts written for Postman run unchanged.
+
+```js
+const body = relay.response.json();
+
+relay.test("Returns the new order", () => {
+  relay.expect(relay.response.code).to.equal(201);
+  relay.expect(body.id).to.be.a("string");
+});
+
+relay.environment.set("orderId", body.id);
+```
+
+## Topics
+
+### Variables
+
+#### variables
+
+```js
+relay.variables: VariableScope
+```
+
+Variables from every scope, highest precedence first. Values you set with `set()` last for this send only.
+
+#### environment
+
+```js
+relay.environment: VariableScope
+```
+
+The variables of the workspace's active environment.
+
+#### collectionVariables
+
+```js
+relay.collectionVariables: VariableScope
+```
+
+The variables of the request's collection.
+
+#### workspaceVariables
+
+```js
+relay.workspaceVariables: VariableScope
+```
+
+The workspace's default variables.
+
+#### globals
+
+```js
+relay.globals: VariableScope
+```
+
+Global variables, shared by every workspace.
+
+#### iterationData
+
+```js
+relay.iterationData
+```
+
+Data for a collection runner's iteration, which is always empty in Relay. See [Info and execution](./info-and-execution).
+
+### Request and response
+
+#### request
+
+```js
+relay.request: Request
+```
+
+The request being sent, which a pre-request script can change. See [relay.request](./request).
+
+#### response
+
+```js
+relay.response: Response | undefined
+```
+
+The response that arrived, with its status, headers and body. Post-response scripts only. See [relay.response](./response).
+
+#### cookies
+
+```js
+relay.cookies: PropertyList
+```
+
+Cookies the response set. Post-response scripts only. See [relay.cookies](./cookies).
+
+#### sendRequest(request, callback)
+
+```js
+relay.sendRequest(request: string | object, callback?: (error, response) => void): Promise<Response> | undefined
+```
+
+Sends another request, outside history, and passes its response to `callback` or a promise. See [relay.sendRequest](./send-request).
+
+### Tests
+
+#### test(name, fn)
+
+```js
+relay.test(name: string, fn?: () => any): relay
+```
+
+Runs `fn` as a named test, which fails if it throws or its promise rejects. See [test](./test).
+
+#### expect(value)
+
+```js
+relay.expect(value: any, message?: string): Assertion
+```
+
+Starts a chai or Jest-style assertion about `value`. See [expect](./expect).
+
+#### assert
+
+```js
+relay.assert
+```
+
+chai's assert functions, recorded as soft assertions outside a test. See [assert](./assert).
+
+### Run details
+
+#### info
+
+```js
+relay.info: object
+```
+
+Details of the current send, such as the phase and the request's name. See [Info and execution](./info-and-execution).
+
+#### execution
+
+```js
+relay.execution: object
+```
+
+Controls what happens to the request, such as skipping it. See [Info and execution](./info-and-execution).
+
+### Unsupported members
+
+These Postman members exist so scripts that mention them load, but calling them throws an error that says the member isn't supported in Relay scripts.
+
+#### visualizer
+
+```js
+relay.visualizer.set(template, data)
+relay.visualizer.clear()
+```
+
+Postman's response visualizer. Relay doesn't render visualizations.
+
+#### vault
+
+```js
+relay.vault.get(key)
+relay.vault.set(key, value)
+relay.vault.unset(key)
+```
+
+Postman's vault. To keep a value on your Mac instead of in shared files, mark the variable as secret. See [Keeping secrets on your Mac](../../variables/keeping-secrets-on-your-mac).
+
+#### require(name)
+
+```js
+relay.require(name)
+```
+
+Postman's package library. To load a bundled library, use the global [`require`](./global-functions#requiremodule) instead.
+
+## See Also
+
+- [Variable scopes](./variable-scopes): The variable scopes scripts read and write, from values for this send to globals.
+- [Global functions](./global-functions): Timers, encoding, random values and the legacy Postman globals available to every script.
+- [Running scripts before and after requests](../../scripts/running-scripts-before-and-after-requests): Add pre-request and post-response scripts to requests, folders and collections.

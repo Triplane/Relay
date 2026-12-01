@@ -1,0 +1,14 @@
+{
+  "title": "Requests",
+  "pages": [
+    "index",
+    "creating-and-managing-requests",
+    "setting-the-method-and-url",
+    "adding-headers",
+    "adding-a-request-body",
+    "sending-graphql-queries",
+    "configuring-request-settings",
+    "documenting-requests",
+    "sending-stopping-and-replaying-requests"
+  ]
+}

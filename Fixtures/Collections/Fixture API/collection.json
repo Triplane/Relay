@@ -1,0 +1,37 @@
+{
+  "auth" : {
+    "auth" : {
+      "bearer" : {
+        "token" : "{{token}}"
+      }
+    },
+    "mode" : "Custom"
+  },
+  "id" : "6F1A2B3C-0001-4A00-8000-000000000001",
+  "name" : "Fixture API",
+  "order" : 0,
+  "scripts" : {
+    "postResponse" : "relay.test('Succeeded', () => {\n  relay.expect(relay.response.code).to.be.below(500);\n});",
+    "preRequest" : "relay.request.headers.upsert({ key: 'X-Trace', value: relay.variables.replaceIn('{{$guid}}') });"
+  },
+  "variables" : [
+    {
+      "key" : "baseUrl",
+      "value" : "https://api.example.com"
+    },
+    {
+      "key" : "wsUrl",
+      "value" : "wss://api.example.com"
+    },
+    {
+      "description" : "Kept on this Mac.",
+      "key" : "token",
+      "secret" : true
+    },
+    {
+      "enabled" : false,
+      "key" : "retired",
+      "value" : "1"
+    }
+  ]
+}

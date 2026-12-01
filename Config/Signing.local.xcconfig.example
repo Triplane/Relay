@@ -1,0 +1,7 @@
+// Copy to Signing.local.xcconfig (ignored by git) and fill in to sign with your own team.
+// Use a bundle identifier prefix of your own, so your build doesn't share another Relay's
+// sandbox container.
+
+DEVELOPMENT_TEAM = ABCDE12345
+CODE_SIGN_IDENTITY = Apple Development
+RELAY_BUNDLE_ID_PREFIX = com.example

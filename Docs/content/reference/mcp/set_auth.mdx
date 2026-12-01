@@ -1,0 +1,50 @@
+---
+title: set_auth
+description: Sets the auth of a request, folder, collection or workspace.
+---
+
+## Overview
+
+`set_auth` sets the auth of a request, folder, collection, globals or, by default, the workspace. `auth` is `"inherit"` to use the level above, `"none"` to turn auth off here and below, or one config keyed by its type.
+
+Credentials must be `{{variable}}` references or empty, so a credential never passes through an agent. Refer to a secret variable (see [`set_variables`](./set_variables)) and enter its value in Relay. `[secret]` keeps the value already there.
+
+```json
+{
+  "collectionId": "A1F3D5B7-0C2E-4A6B-8D9F-1E3C5A7B9D02",
+  "auth": { "bearer": { "token": "{{token}}" } }
+}
+```
+
+## Parameters
+
+<TypeTable
+  type={{
+    requestId: { type: 'string (UUID)', description: 'A saved request or a draft.' },
+    folderId: { type: 'string (UUID)', description: 'A folder, from list_requests.' },
+    collectionId: { type: 'string (UUID)', description: 'A collection, from list_requests.' },
+    global: { type: 'boolean', description: 'Set the global auth.' },
+    workspaceId: { type: 'string (UUID)', description: 'The workspace whose own auth to set. Required when Relay has more than one workspace.' },
+    auth: { type: 'string | object', description: '"inherit", "none", or an object with one key, the auth type, holding its fields.', required: true },
+  }}
+/>
+
+## Return Value
+
+The level's auth as [`get_auth`](./get_auth) returns it, plus `changed`.
+
+## Discussion
+
+The types are `bearer`, `basic`, `apiKey`, `jwt`, `oauth2`, `oauth1`, `digest`, `ntlm`, `awsSigV4` and `hawk`. For example:
+
+```json
+{ "basic": { "username": "{{user}}", "password": "{{password}}" } }
+{ "apiKey": { "key": "X-API-Key", "value": "{{apiKey}}", "in": "header" } }
+```
+
+To see another type's fields, call [`get_auth`](./get_auth) on a level that uses it. A request uses the first level that doesn't inherit: its own auth, its folders' (innermost first), its collection's, the workspace's, then the global auth.
+
+## See Also
+
+- [get_auth](./get_auth): Reads the auth a request, folder, collection or workspace sets.
+- [set_variables](./set_variables): Adds, changes or removes variables in one scope.

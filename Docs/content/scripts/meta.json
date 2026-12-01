@@ -1,0 +1,12 @@
+{
+  "title": "Scripts",
+  "pages": [
+    "index",
+    "running-scripts-before-and-after-requests",
+    "allowing-scripts-to-run",
+    "testing-responses",
+    "reading-and-writing-variables-in-scripts",
+    "sending-requests-from-scripts",
+    "migrating-scripts-from-postman-and-bruno"
+  ]
+}

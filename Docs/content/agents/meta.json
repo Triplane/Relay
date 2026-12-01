@@ -1,0 +1,9 @@
+{
+  "title": "AI Agents",
+  "pages": [
+    "index",
+    "connecting-an-ai-agent-to-relay",
+    "working-with-relay-from-an-agent",
+    "using-the-agent-sidebar"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Responses",
+  "pages": [
+    "index",
+    "inspecting-responses",
+    "measuring-request-timing",
+    "receiving-server-sent-events",
+    "reviewing-request-history"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Code Generator API",
+  "pages": [
+    "index",
+    "manifest",
+    "generate",
+    "export-request",
+    "helpers"
+  ]
+}

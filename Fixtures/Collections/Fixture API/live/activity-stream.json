@@ -1,0 +1,21 @@
+{
+  "body" : {
+    "none" : {
+
+    }
+  },
+  "headers" : [
+    {
+      "key" : "Accept",
+      "value" : "text/event-stream"
+    }
+  ],
+  "id" : "6F1A2B3C-000A-4A00-8000-000000000001",
+  "method" : "GET",
+  "name" : "Activity Stream",
+  "order" : 0,
+  "queryParams" : [
+
+  ],
+  "url" : "{{baseUrl}}/events"
+}

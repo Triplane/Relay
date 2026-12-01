@@ -1,0 +1,107 @@
+Artwork, themes and trademarks in Relay. Maintained by hand.
+
+==============================================================================
+Atom DuoTone Themes (MIT)
+Note: Sea, Forest and Earth code theme colors
+==============================================================================
+
+The MIT License (MIT)
+
+Copyright (c) 2015 simurai
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+
+==============================================================================
+Kimbie (CC BY-SA 4.0)
+Note: Code theme
+==============================================================================
+
+Kimbie (light) and Kimbie (dark) by Jan T. Sott.
+https://github.com/idleberg/Kimbie-highlight.js
+
+Licensed under the Creative Commons Attribution-ShareAlike 4.0 license.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+
+==============================================================================
+Lobe Icons (MIT)
+Note: Anthropic, Google, Groq, LM Studio, Ollama, OpenRouter and xAI logos
+==============================================================================
+
+MIT License
+
+Copyright (c) 2023 LobeHub
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==============================================================================
+NASA Earth Imagery
+Note: Onboarding globe
+==============================================================================
+
+Blue Marble Next Generation, July 2004
+NASA Earth Observatory, Reto Stöckli
+https://visibleearth.nasa.gov/images/74092
+
+Black Marble 2016
+NASA Earth Observatory, Joshua Stevens and Miguel Román
+https://visibleearth.nasa.gov/images/144898
+
+NASA doesn't endorse Relay.
+
+
+==============================================================================
+nnfx (CC BY-SA 4.0)
+Note: Code theme
+==============================================================================
+
+nnfx light and nnfx dark (c) 2020-2021 Jim Mason. Maintainer: @RocketMan.
+
+Licensed under the Creative Commons Attribution-ShareAlike 4.0 license.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+
+==============================================================================
+Trademarks
+==============================================================================
+
+OpenAI, Anthropic, Google, xAI, OpenRouter, Groq, Ollama, LM Studio, Postman,
+OpenAPI, OpenCollection and Bruno are trademarks of their respective owners.
+Their names and logos identify the products and services Relay works with.
+Relay isn't affiliated with or endorsed by them.
+

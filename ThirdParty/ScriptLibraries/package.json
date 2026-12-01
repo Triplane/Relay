@@ -1,0 +1,29 @@
+{
+  "name": "relay-script-libraries",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build inputs for the third-party JavaScript libraries bundled into Relay's scripting runtime. Run ./build.sh to regenerate Relay/Resources/Scripting/relay-vendor-*.js.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "./build.sh",
+    "verify": "./verify.sh"
+  },
+  "dependencies": {
+    "ajv": "6.12.6",
+    "chai": "4.5.0",
+    "cheerio": "1.0.0",
+    "crypto-js": "4.2.0",
+    "lodash": "4.17.21",
+    "moment": "2.30.1",
+    "uuid": "9.0.1",
+    "xml2js": "0.6.2",
+    "sax": "1.4.1"
+  },
+  "devDependencies": {
+    "buffer": "6.0.3",
+    "esbuild": "0.28.2",
+    "events": "3.3.0",
+    "stream-browserify": "3.0.0",
+    "string_decoder": "1.3.0"
+  }
+}

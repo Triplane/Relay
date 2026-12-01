@@ -1,0 +1,10 @@
+{
+  "title": "Variables and Environments",
+  "pages": [
+    "index",
+    "using-variables",
+    "managing-environments",
+    "keeping-secrets-on-your-mac",
+    "generating-dynamic-values"
+  ]
+}

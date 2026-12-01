@@ -1,0 +1,87 @@
+---
+title: generate_code
+description: Generates code that sends a request, using a code generator.
+---
+
+## Overview
+
+`generate_code` exports a saved request or a draft as code, the way Relay's Preview panel does. Get the request's id from [`list_requests`](./list_requests) and a generator's id from [`list_generators`](./list_generators).
+
+```json
+{
+  "requestId": "5B2C8E41-9D3A-4F67-B0E8-1A4C7D2F6E95",
+  "generatorId": "python-requests"
+}
+```
+
+The code includes the auth the request inherits from its folders, collection, workspace or globals. Unless the user turns on Reveal Credentials in Generated Code in the MCP pane of Relay's settings, `{{variable}}` tokens stay as written and credentials and cookies are replaced with placeholders. With it on, the code includes everything Relay would send: the request's variables resolved, its credentials and the cookies stored for its URL. A WebSocket request needs a WebSocket generator, such as `ws-raw`, `ws-node-ws` or `ws-python-websockets`, whose code opens the connection with the request's handshake and prints the messages it receives.
+
+## Parameters
+
+<TypeTable
+  type={{
+    requestId: {
+      type: 'string (UUID)',
+      required: true,
+      description: 'The id of a saved request or a draft.',
+    },
+    generatorId: {
+      type: 'string',
+      required: true,
+      description: 'The id of a generator of the same kind as the request.',
+    },
+    resolveVariables: {
+      type: 'boolean',
+      default: 'true',
+      description: 'Whether {{variable}} tokens are replaced with their values, when Reveal Credentials in Generated Code is on. False keeps them as written.',
+    },
+  }}
+/>
+
+## Return Value
+
+The result's text is the generated code itself. Its structured content adds details about it:
+
+```json
+{
+  "code": "import requests\n\nurl = 'https://api.example.com/v2/orders'\n…",
+  "kind": "http",
+  "language": "python",
+  "fileExtension": "py",
+  "generatorId": "python-requests",
+  "variablesResolved": false,
+  "missingVariables": ["sku"],
+  "logs": [],
+  "warnings": []
+}
+```
+
+<TypeTable
+  type={{
+    code: { type: 'string', description: 'The generated code.' },
+    kind: { type: '"http" | "websocket"', description: 'The kind of request.' },
+    language: { type: 'string', description: 'The language of the code.' },
+    fileExtension: { type: 'string', description: 'The extension to save the code with.' },
+    generatorId: { type: 'string', description: 'The generator that ran.' },
+    variablesResolved: { type: 'boolean', description: 'Whether variables were resolved.' },
+    missingVariables: { type: 'string[]', description: 'The names of variables the request uses that have no value. Their tokens stay in the code as written.' },
+    logs: { type: 'string[]', description: 'What the generator wrote with console.log, console.warn and console.error, including notes about auth the code can’t express.' },
+    warnings: { type: 'string[]', description: 'Likely mistakes spotted in the output, as test_generator reports them.' },
+    hiddenValues: { type: 'string[]', description: 'Present when values were replaced with placeholders: what each one was, such as "bearer auth credentials" or "header X-API-Key".' },
+    hiddenValuesNote: { type: 'string', description: 'Present with hiddenValues: a reminder that the user\'s own export gets the real values.' },
+  }}
+/>
+
+## Discussion
+
+By default, the code holds no credentials: Relay hides them from every MCP tool. With Reveal Credentials in Generated Code turned on, the code contains real credentials: tokens, passwords and keys from the request's auth, and the stored OAuth 2.0 access token if there is one. Relay doesn't fetch or refresh a token to generate code. AWS Signature, OAuth 1.0 and Hawk requests are signed when the code is generated.
+
+A draft that isn't tied to a workspace uses only global variables and global auth. Dynamic variables such as `{{$guid}}` stay as written, and scripts don't run.
+
+The tool returns an error when no request has the `requestId` you pass, or when the generator fails or runs too long. When no generator has the `generatorId` you pass, or its kind doesn't match the request's, the message lists the generators that fit the request.
+
+## See Also
+
+- [list_generators](./list_generators): Lists the code generators that can export requests as code.
+- [create_generator](./create_generator): Saves a new JavaScript code generator.
+- [Generating code from requests](../../import-export/generating-code-from-requests): Turn a request into code for curl, Python, JavaScript, Swift and other languages.

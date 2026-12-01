@@ -1,0 +1,64 @@
+---
+title: update_request
+description: Changes a request or draft.
+---
+
+## Overview
+
+`update_request` changes only the arguments it's given. `headers`, `queryParams` and `body` each replace what was there, and a query string in `url` replaces the query parameters. To change a few rows and leave the rest, use `setHeaders` and `removeHeaders`, or `setQueryParams` and `removeQueryParams`. Use [`set_auth`](./set_auth) for auth, [`set_scripts`](./set_scripts) for scripts and [`rename_item`](./rename_item) to rename.
+
+Give a header or query parameter the value `[redacted]` to keep its existing value. A hidden value in a URL or a body is refused, so leave those arguments out to keep them.
+
+```json
+{
+  "requestId": "5B2C8E41-9D3A-4F67-B0E8-1A4C7D2F6E95",
+  "headers": [
+    { "key": "Authorization", "value": "[redacted]" },
+    { "key": "Accept", "value": "application/json" }
+  ]
+}
+```
+
+## Parameters
+
+<TypeTable
+  type={{
+    requestId: {
+      type: 'string (UUID)',
+      description: 'A saved request or a draft.',
+      required: true,
+    },
+    name: { type: 'string', description: 'A new name.' },
+    method: { type: 'string', description: 'Any HTTP method except CONNECT.' },
+    url: { type: 'string', description: 'May contain {{variable}} tokens.' },
+    headers: { type: 'array', description: 'Replaces every header. Can’t be combined with setHeaders or removeHeaders.' },
+    setHeaders: { type: 'array', description: 'Headers to add or change. Each replaces every header with the same key, ignoring case, or is added at the end.' },
+    removeHeaders: { type: 'string[]', description: 'Keys of headers to remove, ignoring case.' },
+    queryParams: { type: 'array', description: 'Replaces every query parameter. Can’t be combined with setQueryParams or removeQueryParams.' },
+    setQueryParams: { type: 'array', description: 'Query parameters to add or change. Each replaces every parameter with the same key, or is added at the end.' },
+    removeQueryParams: { type: 'string[]', description: 'Keys of query parameters to remove.' },
+    body: { type: 'object', description: 'Replaces the body, as in add_draft.' },
+    settings: { type: 'object', description: 'The settings to change. Others are left alone.' },
+  }}
+/>
+
+A replaced row keeps the place of the first row it replaces. When a key is both removed and set, it ends up set. A query string in `url` is applied before `setQueryParams` and `removeQueryParams`.
+
+```json
+{
+  "requestId": "5B2C8E41-9D3A-4F67-B0E8-1A4C7D2F6E95",
+  "setHeaders": [{ "key": "Accept", "value": "application/json" }],
+  "removeHeaders": ["X-Debug"]
+}
+```
+
+## Return Value
+
+The request as [`get_request`](./get_request) returns it, plus `changed`, which is false when the arguments matched what was there, and `warnings`.
+
+A read-only workspace's requests can't be changed.
+
+## See Also
+
+- [get_request](./get_request): Reads a request or draft as written, with its secrets hidden.
+- [send_request](./send_request): Sends a request and returns its response.

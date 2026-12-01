@@ -1,0 +1,13 @@
+{
+  "title": "Authentication",
+  "pages": [
+    "index",
+    "inheriting-authentication",
+    "authorizing-with-tokens-and-keys",
+    "authorizing-with-oauth-2",
+    "signing-requests-with-oauth-1",
+    "authenticating-with-digest-and-ntlm",
+    "signing-requests-with-aws-signature",
+    "authenticating-with-hawk"
+  ]
+}

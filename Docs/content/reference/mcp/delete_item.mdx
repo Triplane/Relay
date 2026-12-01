@@ -1,0 +1,31 @@
+---
+title: delete_item
+description: Deletes a request, draft, folder or collection.
+---
+
+## Overview
+
+`delete_item` deletes a request, draft, folder or collection. Deleting a folder or collection deletes everything in it. A deletion made through MCP isn't added to any window's undo history.
+
+```json
+{
+  "id": "E6B4A2C0-8D1F-4B37-9E5A-3C7D9F1B5A28"
+}
+```
+
+## Parameters
+
+<TypeTable
+  type={{
+    id: { type: 'string (UUID)', description: 'The request, draft, folder or collection.', required: true },
+  }}
+/>
+
+## Return Value
+
+An object with `id`, `kind` (`request`, `draft`, `folder` or `collection`) and `deleted`.
+
+## See Also
+
+- [move_item](./move_item): Moves a request, draft or folder, or saves a draft into a collection.
+- [list_requests](./list_requests): Lists the requests and drafts in Relay, with the workspaces that hold them.

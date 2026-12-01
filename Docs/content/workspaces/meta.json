@@ -1,0 +1,12 @@
+{
+  "title": "Workspaces and Collections",
+  "pages": [
+    "index",
+    "understanding-workspaces",
+    "creating-and-managing-workspaces",
+    "organizing-requests-into-collections",
+    "configuring-collections-and-folders",
+    "storing-a-workspace-in-a-folder",
+    "resolving-workspace-file-issues"
+  ]
+}

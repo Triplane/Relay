@@ -1,0 +1,108 @@
+---
+title: manifest
+description: The object that names a generator and says which requests it exports.
+---
+
+## Declaration
+
+```js
+var manifest = {
+  id: string,
+  name: string,
+  group?: string,
+  language?: string,
+  fileExtension?: string,
+  order?: number,
+  kind?: 'http' | 'websocket'
+};
+```
+
+## Overview
+
+Every generator declares a top-level variable named `manifest`. Relay reads it when it loads the generator, before it ever calls `generate`, to list the generator in the Preview panel's format menu and in the Exporters pane of Relay > Settings.
+
+```js
+var manifest = {
+  id: 'python-httpx',
+  name: 'HTTPX',
+  group: 'Python',
+  language: 'python',
+  fileExtension: 'py',
+  order: 32
+};
+```
+
+Keep the manifest a plain object literal. Relay evaluates the whole file to read it, so a syntax error anywhere in the file keeps the generator from loading.
+
+## Properties
+
+<TypeTable
+  type={{
+    id: {
+      description: 'Identifies the generator. A custom generator\'s file is named after it, and one with the same id as a built-in generator replaces it. Up to 64 letters, digits, periods, underscores and hyphens, starting with a letter or digit.',
+      type: 'string',
+      required: true,
+    },
+    name: {
+      description: 'The name shown in the format menu and the Exporters pane, such as "net/http".',
+      type: 'string',
+      required: true,
+    },
+    group: {
+      description: 'The heading the generator is listed under in the format menu, usually a language, such as "Go". Generators with the same group are listed together. An empty string lists the generator without a heading.',
+      type: 'string',
+      default: "''",
+    },
+    language: {
+      description: 'How the Preview panel highlights the code.',
+      type: 'string',
+      typeDescription: "'json', 'xml', 'html', 'yaml', 'yml', 'javascript', 'js', 'typescript', 'ts', 'go', 'java', 'kotlin', 'scala', 'groovy', 'clojure', 'clj', 'csharp', 'c#', 'fsharp', 'f#', 'swift', 'objectivec', 'objective-c', 'objc', 'c', 'cpp', 'c++', 'rust', 'rs', 'dart', 'python', 'ruby', 'php', 'perl', 'lua', 'r', 'elixir', 'ocaml', 'crystal', 'shell', 'bash', 'sh', 'powershell', 'pwsh', 'ps1', 'batch', 'bat', 'cmd', 'dos', 'http' or 'graphql'. Any other value shows plain text.",
+      default: "'plaintext'",
+    },
+    fileExtension: {
+      description: 'The extension Save Preview gives the file, without the period.',
+      type: 'string',
+      default: "'txt'",
+    },
+    order: {
+      description: 'Sorts the generator within its group, lowest first. Groups are sorted by their lowest member, so the order also places the group in the menu.',
+      type: 'number',
+      default: '0',
+    },
+    kind: {
+      description: 'The requests the generator exports. The format menu lists a generator only for requests of its kind, and Relay never runs it for the other kind.',
+      type: "'http' | 'websocket'",
+      default: "'http'",
+    },
+  }}
+/>
+
+## Discussion
+
+Generators with the same `order` in a group are sorted by name, and groups with the same lowest `order` by their heading. Relay's built-in generators use these orders, so a value between two of them places yours there:
+
+| Order | Group |
+|---|---|
+| 0 | Raw, without a group |
+| 10–12 | Shell |
+| 15 | PowerShell |
+| 20–22 | JavaScript |
+| 30–31 | Python |
+| 40 | Go |
+| 50–51 | Java |
+| 60–61 | C# |
+| 70–71 | PHP |
+| 80 | Ruby |
+| 90 | Swift |
+| 100 | Kotlin |
+| 110 | Rust |
+| 120 | C |
+
+A generator whose `group` matches a built-in group, such as `'Python'`, appears in that group.
+
+A file without an `id` uses its file name as its id. Relay can't load a generator whose manifest is missing, has no `name` or names a `kind` other than `'http'` or `'websocket'`, and leaves it out of the format menu.
+
+## See Also
+
+- [generate](./generate): The function that turns a request into code.
+- [Creating a custom code generator](../../import-export/creating-a-custom-code-generator): Write a JavaScript generator that turns requests into code in the form you need.

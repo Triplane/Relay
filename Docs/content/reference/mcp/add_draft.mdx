@@ -1,0 +1,204 @@
+---
+title: add_draft
+description: Creates a draft request from a URL, method, headers, body and settings.
+---
+
+## Overview
+
+`add_draft` adds a request to the Drafts section of Relay's sidebar, where you can review it, send it and save it to a collection. Only `url` is required. A query string in the URL is split into rows of the Params tab, and the method defaults to GET, or POST when you give a body.
+
+```json
+{
+  "name": "Create Order",
+  "url": "{{baseUrl}}/orders?notify=false",
+  "headers": [{ "key": "Accept", "value": "application/json" }],
+  "body": {
+    "type": "json",
+    "content": { "sku": "{{sku}}", "quantity": 2 }
+  },
+  "workspaceId": "7D1E6C2A-4F0B-4C55-9A57-3B8E2F1D9C40"
+}
+```
+
+With `kind` set to `websocket`, the draft is a WebSocket request instead. It has no method or body, and takes subprotocols and saved messages. Relay doesn't open the connection; you do.
+
+## Parameters
+
+<TypeTable
+  type={{
+    url: {
+      type: 'string',
+      required: true,
+      description: 'The request URL. It can hold {{variable}} tokens. For a WebSocket request, an http:// or https:// URL becomes ws:// or wss://.',
+    },
+    kind: {
+      type: '"http" | "websocket"',
+      default: '"http"',
+      description: 'The kind of request.',
+    },
+    name: {
+      type: 'string',
+      description: 'The name shown in the sidebar. Leave it out to show the URL instead.',
+    },
+    method: {
+      type: 'string',
+      default: '"GET", or "POST" with a body',
+      description: 'GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS or any custom method token such as PROPFIND. It’s uppercased. CONNECT isn’t accepted. Ignored for a WebSocket request.',
+    },
+    headers: {
+      type: 'array of key-value rows',
+      description: 'The request headers.',
+    },
+    queryParams: {
+      type: 'array of key-value rows',
+      description: 'Query parameters, added after any in the URL.',
+    },
+    body: {
+      type: 'object',
+      description: 'The request body. See Body. Ignored for a WebSocket request.',
+    },
+    settings: {
+      type: 'object',
+      description: 'How the draft is sent. See Settings.',
+    },
+    subprotocols: {
+      type: 'string[]',
+      description: 'WebSocket only. The subprotocols offered in the Sec-WebSocket-Protocol header, in order.',
+    },
+    messages: {
+      type: 'array',
+      description: 'WebSocket only. Messages saved on the request for you to send once it’s connected. See Messages.',
+    },
+    workspaceId: {
+      type: 'string (UUID)',
+      description: 'The workspace the draft belongs to. Leave it out for a draft that isn’t tied to a workspace.',
+    },
+  }}
+/>
+
+### Key-value rows
+
+`headers`, `queryParams` and a form body's `fields` are arrays of rows:
+
+<TypeTable
+  type={{
+    key: { type: 'string', required: true, description: 'The name.' },
+    value: { type: 'string', default: '""', description: 'The value. It can hold {{variable}} tokens.' },
+    enabled: { type: 'boolean', default: 'true', description: 'Disabled rows are kept but not sent.' },
+    description: { type: 'string', description: 'A description of the row.' },
+  }}
+/>
+
+### Body
+
+<TypeTable
+  type={{
+    type: {
+      type: '"none" | "json" | "raw" | "formUrlEncoded" | "multipart" | "graphql"',
+      required: true,
+      description: 'The body type.',
+    },
+    content: {
+      type: 'string or any JSON value',
+      description: 'For json, the JSON text or a JSON value. For raw, the body text.',
+    },
+    contentType: {
+      type: 'string',
+      default: '"text/plain"',
+      description: 'For raw, the Content-Type header.',
+    },
+    fields: {
+      type: 'array of key-value rows',
+      description: 'For formUrlEncoded, the form fields.',
+    },
+    parts: {
+      type: 'array',
+      description: 'For multipart, the parts, each with name (required), value, isFile, enabled, fileName and contentType. When isFile is true, value is the path of the file to send.',
+    },
+    query: {
+      type: 'string',
+      description: 'For graphql, the GraphQL document.',
+    },
+    variables: {
+      type: 'object or string',
+      description: 'For graphql, the variables as a JSON object, or as JSON text that can hold unquoted {{variable}} tokens.',
+    },
+    operationName: {
+      type: 'string',
+      description: 'For graphql, the operation to run when the document has several.',
+    },
+  }}
+/>
+
+### Settings
+
+Each setting overrides the default from the Network pane of Relay's settings. Leave one out to inherit it.
+
+<TypeTable
+  type={{
+    timeout: { type: 'number', description: 'Seconds to wait for the server, from 1 to 3600. For a WebSocket request, the handshake timeout.' },
+    followsRedirects: { type: 'boolean', description: 'Whether redirects are followed. Ignored for a WebSocket request.' },
+    maximumRedirects: { type: 'integer', description: 'The most redirects followed, from 1 to 50.' },
+    followsOriginalMethod: { type: 'boolean', description: 'Repeats the method and body after a 301 or 302 instead of switching to GET.' },
+    keepsAuthorizationAcrossOrigins: { type: 'boolean', description: 'Keeps the Authorization header on a redirect to another origin.' },
+    verifiesCertificates: { type: 'boolean', description: 'False accepts untrusted TLS certificates, like curl --insecure.' },
+  }}
+/>
+
+### Messages
+
+<TypeTable
+  type={{
+    body: { type: 'string', required: true, description: 'The message: text, JSON text, or base64 for binary. Text and JSON can hold {{variable}} tokens, resolved when the message is sent.' },
+    name: { type: 'string', default: '"Message 1", "Message 2"…', description: 'The name shown in the list of saved messages.' },
+    format: { type: '"text" | "json" | "binary"', default: '"text"', description: 'The message format.' },
+  }}
+/>
+
+## Return Value
+
+```json
+{
+  "draftId": "9C4B2E70-3A5D-4F81-B6E2-7D0A1C3F5B48",
+  "name": "Create Order",
+  "method": "POST",
+  "kind": "http",
+  "url": "{{baseUrl}}/orders",
+  "workspaceId": "7D1E6C2A-4F0B-4C55-9A57-3B8E2F1D9C40",
+  "workspaceName": "Orders API",
+  "warnings": []
+}
+```
+
+<TypeTable
+  type={{
+    draftId: { type: 'string (UUID)', description: 'The new draft id, for generate_code, get_scripts and set_scripts.' },
+    name: { type: 'string', description: 'The name shown in the sidebar.' },
+    method: { type: 'string', description: 'The method the draft uses. GET for a WebSocket request.' },
+    kind: { type: 'string', description: 'http or websocket.' },
+    url: { type: 'string', description: 'The URL without its query string, which is now in the draft query parameters.' },
+    workspaceId: { type: 'string (UUID) | null', description: 'The draft workspace, or null when it isn’t tied to one.' },
+    workspaceName: { type: 'string | null', description: 'The name of that workspace.' },
+    warnings: { type: 'string[]', description: 'Changes Relay made to what was asked, such as an ignored argument.' },
+  }}
+/>
+
+## Discussion
+
+The draft's auth is set to inherit, so it uses the auth of its workspace and then the global auth, unless its headers set an Authorization header themselves. Drafts don't inherit from collections or folders.
+
+A draft without `workspaceId` isn't tied to any workspace. Every window lists it under Drafts and shows it with the variables, environment and auth of the window's own workspace. It joins that workspace when you edit or send it in that window.
+
+Relay adjusts some requests and reports each change in `warnings`:
+
+- A GET, HEAD or TRACE request with a body becomes a POST, because those methods can't carry a body in Relay.
+- A multipart part with `isFile` set is kept, with a warning that Relay must be able to read the file's path when it sends the request.
+- For a WebSocket request, `method` and `body` are ignored. Send content as `messages` instead.
+
+The tool returns an error for an empty URL, an unknown `kind` or body type, a method that isn't a valid token, a `timeout` that isn't more than 0, a `maximumRedirects` that isn't a whole number of at least 1, a binary message that isn't base64, or a `workspaceId` no workspace has.
+
+## See Also
+
+- [add_draft_from_curl](./add_draft_from_curl): Creates a draft request from a curl command.
+- [Creating and managing requests](../../requests/creating-and-managing-requests): Keep requests as drafts or save them in collections, and rename, duplicate and open them in their own windows.
+- [Supported formats](../supported-formats): The import formats, body types, auth types and limits Relay supports.

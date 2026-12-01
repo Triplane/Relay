@@ -1,0 +1,27 @@
+{
+  "body" : {
+    "formURLEncoded" : {
+      "_0" : [
+        {
+          "key" : "rating",
+          "value" : "5"
+        },
+        {
+          "key" : "comment",
+          "value" : "Works well"
+        }
+      ]
+    }
+  },
+  "headers" : [
+
+  ],
+  "id" : "6F1A2B3C-000E-4A00-8000-000000000001",
+  "method" : "POST",
+  "name" : "Send Feedback",
+  "order" : 3,
+  "queryParams" : [
+
+  ],
+  "url" : "{{baseUrl}}/feedback"
+}
