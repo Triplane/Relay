@@ -1,6 +1,10 @@
-# Relay
+<img width="240" alt="relay-logo" src="https://github.com/user-attachments/assets/e45c2950-62a7-4eb3-a675-8a70730aa478" />
 
-Relay is a native macOS API client written in Swift. It supports HTTP, GraphQL, SSE and bidirectional WebSocket messages, and features many of the things you'd expect an API client to: collections, auth presets, environments, variables, scripts, automated tests and more. Like every other app in 2026 it features an MCP server as well as an agent sidebar that integrates with the provider of your choice (bring your own API key).
+---
+
+<img width="680" alt="scripts" src="https://github.com/user-attachments/assets/a865e279-847b-4956-80e5-42d2c994358e" />
+
+Relay is a native macOS API client written in Swift and SwiftUI. It supports HTTP, GraphQL, SSE and bidirectional WebSocket messages, and features many of the things you'd expect an API client to: collections, auth presets, environments, variables, scripts, automated tests and more. Like basically every other app in 2026 it features an MCP server as well as an agent sidebar that integrates with the provider of your choice (bring your own API key).
 
 Relay supports importing OpenAPI 3 as well as importing and exporting Postman collections and Bruno's OpenCollection format.
 
@@ -17,7 +21,7 @@ xcodebuild -project Relay.xcodeproj -scheme Relay -configuration Debug \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
-Build with Xcode or `xcodebuild`, not `swift build`: the app has Metal shaders that Xcode's build system needs to compile.
+Build with Xcode or `xcodebuild`, which will compile the Metal shaders necessary to power a few visual effects in the interface.
 
 ## Test
 
