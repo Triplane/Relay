@@ -123,7 +123,7 @@ struct ScriptsEditorView: View {
             }
             .codePanelChrome()
             .padding(8)
-            .accessibilityIdentifier("request-scripts-editor")
+            .uiTarget("request-scripts-editor")
         }
         .onAppear(perform: consumeReveal)
         .onChange(of: reveal) { _, _ in consumeReveal() }
@@ -522,7 +522,7 @@ private struct UnapprovedScriptBanner: View {
             Spacer(minLength: 8)
             Button("Allow", action: allow)
                 .controlSize(.small)
-                .accessibilityIdentifier("request-scripts-approve-button")
+                .uiTarget("request-scripts-approve-button")
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)

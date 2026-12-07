@@ -128,7 +128,8 @@ struct RequestScriptRuntimeTests {
         #expect(outcome.logMessages.isEmpty)
     }
 
-    @Test func runawayScriptIsAbandonedAndPausedUntilEdited() async {
+    // A phase that never returned would otherwise hang the run.
+    @Test(.timeLimit(.minutes(1))) func runawayScriptIsAbandonedAndPausedUntilEdited() async {
         let runner = RequestScriptRunner()
         // Well past the deadline plus the grace period, so it's still taken for a runaway when the
         // watchdog runs late under load, but finite.
@@ -136,12 +137,13 @@ struct RequestScriptRuntimeTests {
         let level = ScriptTestSupport.level(ScriptTestSupport.busyWait(seconds: spin), phase: .preRequest)
 
         let first = runner.makeSession(configuration(timeout: 0.3))
-        let started = Date()
         let outcome = await first.run(.preRequest, levels: [level])
         #expect(outcome.failure?.kind == .timeout)
-        // It returned at the deadline, not when the loop ended.
-        #expect(Date().timeIntervalSince(started) < spin)
-        // The runaway is confirmed after a grace period, in case the slice was only slow.
+        // The runaway is confirmed after a grace period, in case the slice was only slow. The
+        // watchdog schedules that check only after returning the phase, and it poisons only the
+        // slice still running, so a poisoned script also shows the phase returned at the deadline
+        // rather than when the loop ended. (Timing the await instead measures how soon this task
+        // resumes, which on a busy 3-core runner was seconds after the loop ended.)
         let poison = runner.poison
         #expect(await ScriptTestSupport.eventually { poison.isPoisoned(level.poisonKey, source: level.source) })
         #expect(!poison.isDisabledByRunaways)

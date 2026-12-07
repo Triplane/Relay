@@ -103,7 +103,7 @@ struct WebSocketMessagesEditorView: View {
             isEnabled: !isShowingMessages
         )
         .accessibilityLabel("Saved Messages, \(message.name)")
-        .accessibilityIdentifier("request-websocket-messages-button")
+        .uiTarget("request-websocket-messages-button")
         .popover(isPresented: $isShowingMessages, arrowEdge: .bottom) {
             SavedMessagesPopover(
                 messages: config.messages,

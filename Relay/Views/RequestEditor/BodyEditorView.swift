@@ -91,7 +91,7 @@ struct BodyEditorView: View {
                     backgroundColor: theme.cardContentBackground
                 )
                 .variableExpansionTooltip(for: jsonText)
-                .accessibilityIdentifier("request-body-editor")
+                .uiTarget("request-body-editor")
                 .onChange(of: jsonText) { _, newValue in
                     body_ = .json(newValue)
                 }
@@ -147,7 +147,7 @@ struct BodyEditorView: View {
                     backgroundColor: theme.cardContentBackground
                 )
                 .variableExpansionTooltip(for: rawText)
-                .accessibilityIdentifier("request-body-editor")
+                .uiTarget("request-body-editor")
                 .onChange(of: rawText) { _, newValue in
                     body_ = .raw(newValue, contentType: rawContentType)
                 }

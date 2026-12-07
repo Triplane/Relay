@@ -209,7 +209,7 @@ nonisolated final class ScriptSession: @unchecked Sendable {
         stopWatchdog()
         // A slice still running when the deadline (plus grace) passes is a runaway, cancelled or not.
         if let runningSlice, let level = current.currentLevel {
-            DispatchQueue.global(qos: Self.watchdogQoS).asyncAfter(deadline: current.deadline + ScriptLimits.runawayGracePeriod) { [weak self] in
+            Self.watchdogQueue.asyncAfter(deadline: current.deadline + ScriptLimits.runawayGracePeriod) { [weak self] in
                 self?.abandonIfStillRunning(slice: runningSlice, level: level)
             }
         }
@@ -417,12 +417,16 @@ nonisolated final class ScriptSession: @unchecked Sendable {
 
     // MARK: - Watchdog
 
-    /// The scripts' own QoS. A watchdog below the work it polices can be starved by it on a busy
-    /// machine, firing seconds late.
-    private static let watchdogQoS = DispatchQoS.QoSClass.userInitiated
+    /// Where every session's deadlines and runaway checks run: a serial queue of its own at the
+    /// scripts' QoS. A watchdog below the work it polices can be starved by it on a busy machine,
+    /// and so can one on a global queue, whose pool starts only about one thread per core: with
+    /// that many busy at once (on a 3-core CI runner, a few scripts and tests are enough) it fired
+    /// seconds late or not at all. A queue made with a label gets a thread even then. Its blocks
+    /// only take the lock and resume a continuation, so one queue serves every session.
+    private static let watchdogQueue = DispatchQueue(label: "co.triplane.relay.request-script.watchdog", qos: .userInitiated)
 
     private func armWatchdog(generation: Int) {
-        let timer = DispatchSource.makeTimerSource(queue: .global(qos: Self.watchdogQoS))
+        let timer = DispatchSource.makeTimerSource(queue: Self.watchdogQueue)
         timer.schedule(deadline: lock.withLock { current.deadline })
         timer.setEventHandler { [weak self] in self?.deadlinePassed(generation: generation) }
         lock.withLock {
@@ -470,7 +474,7 @@ nonisolated final class ScriptSession: @unchecked Sendable {
         // still the same slice after a grace period it's a runaway: abandon the queue and pause
         // the script until it's edited.
         if let runningSlice, let level {
-            DispatchQueue.global(qos: Self.watchdogQoS).asyncAfter(deadline: .now() + ScriptLimits.runawayGracePeriod) { [weak self] in
+            Self.watchdogQueue.asyncAfter(deadline: .now() + ScriptLimits.runawayGracePeriod) { [weak self] in
                 self?.abandonIfStillRunning(slice: runningSlice, level: level)
             }
         }

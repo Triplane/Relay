@@ -110,7 +110,7 @@ struct AgentToolChips: View {
         .onHover { isHeaderHovered = $0 }
         .padding(.horizontal, -6)
         .accessibilityValue(isOpen ? "Expanded" : "Collapsed")
-        .accessibilityIdentifier("sidebar.agent.tools.header")
+        .uiTarget("sidebar.agent.tools.header")
     }
 
     private var content: some View {
@@ -191,7 +191,7 @@ private struct AgentToolStepRow: View {
                 .onHover { isHovered = $0 }
                 .padding(.horizontal, -3)
                 .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
-                .accessibilityIdentifier("sidebar.agent.tools.step")
+                .uiTarget("sidebar.agent.tools.step")
 
             if isExpanded {
                 detail
@@ -417,7 +417,7 @@ struct AgentToolDiffChip: View {
             Tooltip(title: diff.file, description: diff.accessibilityDescription, diff: diff),
             showsImmediately: true
         )
-        .accessibilityIdentifier("sidebar.agent.tools.diff")
+        .uiTarget("sidebar.agent.tools.diff")
     }
 }
 

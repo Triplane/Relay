@@ -105,7 +105,7 @@ struct RequestToolbarInputsView: View {
             }
             .labelsHidden()
             .disabled(isHistory)
-            .accessibilityIdentifier("request-method-picker")
+            .uiTarget("request-method-picker")
             .popover(isPresented: $showingCustomMethod, arrowEdge: .bottom) {
                 CustomMethodPopover(
                     initialMethod: request.method.isStandard ? "" : request.method.rawValue,
@@ -131,7 +131,7 @@ struct RequestToolbarInputsView: View {
                 .fontWeight(.medium)
                 .foregroundStyle(appearsActive ? Color.primary : .gray)
                 .variableExpansionTooltip(for: request.url)
-                .accessibilityIdentifier("request-url-field")
+                .uiTarget("request-url-field")
                 .onSubmit(onSend)
                 .onChange(of: request.url) { _, url in
                     // A ws:// or wss:// URL is a WebSocket; typed or pasted, the request becomes one.
@@ -361,7 +361,7 @@ struct RequestToolbarSendButton: View {
                     description: isStreaming ? "Close the stream and keep the events received so far." : "Abandon the request without recording a response.",
                     shortcutAside: "⌘."
                 )
-                .accessibilityIdentifier("request-stop-button")
+                .uiTarget("request-stop-button")
             } else {
                 Button(action: onSend) {
                     label("Send", systemImage: "paperplane.fill")
@@ -375,7 +375,7 @@ struct RequestToolbarSendButton: View {
                         description: sendDescription,
                         shortcutAside: "⌘↩"
                     )
-                    .accessibilityIdentifier("request-send-button")
+                    .uiTarget("request-send-button")
             }
         }
         .onAppear {
@@ -421,7 +421,7 @@ struct RequestToolbarSendButton: View {
                     : "Close the connection and record it in History.",
                 shortcutAside: "⌘."
             )
-            .accessibilityIdentifier("request-disconnect-button")
+            .uiTarget("request-disconnect-button")
         } else {
             Button(action: onSend) {
                 connectionLabel("Connect", systemImage: "bolt.horizontal.fill")
@@ -435,7 +435,7 @@ struct RequestToolbarSendButton: View {
                 description: connectDescription,
                 shortcutAside: isHistory ? nil : "⌘↩"
             )
-            .accessibilityIdentifier("request-connect-button")
+            .uiTarget("request-connect-button")
         }
     }
 

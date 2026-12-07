@@ -10,6 +10,10 @@
 		4A7E1A012F9A000000C0FFEE /* Highlighter in Frameworks */ = {isa = PBXBuildFile; productRef = 4A7E1A032F9A000000C0FFEE /* Highlighter */; };
 		4A7E1A042F9A000000C0FFEE /* Yams in Frameworks */ = {isa = PBXBuildFile; productRef = 4A7E1A062F9A000000C0FFEE /* Yams */; };
 		4A7E1A072F9A000000C0FFEE /* BorderBeamKit in Frameworks */ = {isa = PBXBuildFile; productRef = 4A7E1A092F9A000000C0FFEE /* BorderBeamKit */; };
+		4A7E1B0E2F9A000000C0FFEE /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 4A7E1B0D2F9A000000C0FFEE /* Sparkle */; };
+		4A7E1B0F2F9A000000C0FFEE /* Highlighter in Frameworks */ = {isa = PBXBuildFile; productRef = 4A7E1B122F9A000000C0FFEE /* Highlighter */; };
+		4A7E1B102F9A000000C0FFEE /* Yams in Frameworks */ = {isa = PBXBuildFile; productRef = 4A7E1B132F9A000000C0FFEE /* Yams */; };
+		4A7E1B112F9A000000C0FFEE /* BorderBeamKit in Frameworks */ = {isa = PBXBuildFile; productRef = 4A7E1B142F9A000000C0FFEE /* BorderBeamKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -34,6 +38,8 @@
 		4A2DA8942F5650F200247E58 /* RelayTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RelayTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4A2DA89E2F5650F200247E58 /* RelayUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RelayUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4A7E1A0C2F9A000000C0FFEE /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		4A7E1B052F9A000000C0FFEE /* Relay Direct.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Relay Direct.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		4A7E1B152F9A000000C0FFEE /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -44,6 +50,20 @@
 			);
 			target = 4A2DA8862F5650F000247E58 /* Relay */;
 		};
+		4A7E1B092F9A000000C0FFEE /* Exceptions for "Relay" folder in "Relay Direct" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 4A7E1B012F9A000000C0FFEE /* Relay Direct */;
+		};
+		4A7E1B0B2F9A000000C0FFEE /* Exceptions for "RelayDirect" folder in "Relay Direct" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 4A7E1B012F9A000000C0FFEE /* Relay Direct */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -51,6 +71,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				4A7E1A0B2F9A000000C0FFEE /* Exceptions for "Relay" folder in "Relay" target */,
+				4A7E1B092F9A000000C0FFEE /* Exceptions for "Relay" folder in "Relay Direct" target */,
 			);
 			path = Relay;
 			sourceTree = "<group>";
@@ -63,6 +84,14 @@
 		4A2DA8A12F5650F200247E58 /* RelayUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = RelayUITests;
+			sourceTree = "<group>";
+		};
+		4A7E1B0A2F9A000000C0FFEE /* RelayDirect */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				4A7E1B0B2F9A000000C0FFEE /* Exceptions for "RelayDirect" folder in "Relay Direct" target */,
+			);
+			path = RelayDirect;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -92,6 +121,17 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4A7E1B032F9A000000C0FFEE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4A7E1B0F2F9A000000C0FFEE /* Highlighter in Frameworks */,
+				4A7E1B102F9A000000C0FFEE /* Yams in Frameworks */,
+				4A7E1B112F9A000000C0FFEE /* BorderBeamKit in Frameworks */,
+				4A7E1B0E2F9A000000C0FFEE /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -100,6 +140,7 @@
 			children = (
 				4A7E1A0D2F9A000000C0FFEE /* Config */,
 				4A2DA8892F5650F000247E58 /* Relay */,
+				4A7E1B0A2F9A000000C0FFEE /* RelayDirect */,
 				4A2DA8972F5650F200247E58 /* RelayTests */,
 				4A2DA8A12F5650F200247E58 /* RelayUITests */,
 				4A2DA8882F5650F000247E58 /* Products */,
@@ -112,6 +153,7 @@
 				4A2DA8872F5650F000247E58 /* Relay.app */,
 				4A2DA8942F5650F200247E58 /* RelayTests.xctest */,
 				4A2DA89E2F5650F200247E58 /* RelayUITests.xctest */,
+				4A7E1B052F9A000000C0FFEE /* Relay Direct.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -120,6 +162,7 @@
 			isa = PBXGroup;
 			children = (
 				4A7E1A0C2F9A000000C0FFEE /* Base.xcconfig */,
+				4A7E1B152F9A000000C0FFEE /* Version.xcconfig */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -198,6 +241,33 @@
 			productReference = 4A2DA89E2F5650F200247E58 /* RelayUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		4A7E1B012F9A000000C0FFEE /* Relay Direct */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4A7E1B062F9A000000C0FFEE /* Build configuration list for PBXNativeTarget "Relay Direct" */;
+			buildPhases = (
+				4A7E1B022F9A000000C0FFEE /* Sources */,
+				4A7E1B032F9A000000C0FFEE /* Frameworks */,
+				4A7E1B042F9A000000C0FFEE /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4A2DA8892F5650F000247E58 /* Relay */,
+				4A7E1B0A2F9A000000C0FFEE /* RelayDirect */,
+			);
+			name = "Relay Direct";
+			packageProductDependencies = (
+				4A7E1B122F9A000000C0FFEE /* Highlighter */,
+				4A7E1B132F9A000000C0FFEE /* Yams */,
+				4A7E1B142F9A000000C0FFEE /* BorderBeamKit */,
+				4A7E1B0D2F9A000000C0FFEE /* Sparkle */,
+			);
+			productName = Relay;
+			productReference = 4A7E1B052F9A000000C0FFEE /* Relay Direct.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -219,6 +289,9 @@
 						CreatedOnToolsVersion = 26.3;
 						TestTargetID = 4A2DA8862F5650F000247E58;
 					};
+					4A7E1B012F9A000000C0FFEE = {
+						CreatedOnToolsVersion = 27.2;
+					};
 				};
 			};
 			buildConfigurationList = 4A2DA8822F5650F000247E58 /* Build configuration list for PBXProject "Relay" */;
@@ -234,6 +307,7 @@
 				4A7E1A022F9A000000C0FFEE /* XCLocalSwiftPackageReference "ThirdParty/HighlighterSwift" */,
 				4A7E1A052F9A000000C0FFEE /* XCRemoteSwiftPackageReference "Yams" */,
 				4A7E1A082F9A000000C0FFEE /* XCLocalSwiftPackageReference "ThirdParty/BorderBeamKit" */,
+				4A7E1B0C2F9A000000C0FFEE /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 4A2DA8882F5650F000247E58 /* Products */;
@@ -241,6 +315,7 @@
 			projectRoot = "";
 			targets = (
 				4A2DA8862F5650F000247E58 /* Relay */,
+				4A7E1B012F9A000000C0FFEE /* Relay Direct */,
 				4A2DA8932F5650F200247E58 /* RelayTests */,
 				4A2DA89D2F5650F200247E58 /* RelayUITests */,
 			);
@@ -269,6 +344,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4A7E1B042F9A000000C0FFEE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -287,6 +369,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		4A2DA89A2F5650F200247E58 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A7E1B022F9A000000C0FFEE /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -440,7 +529,6 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Relay/Relay.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -457,7 +545,6 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID_PREFIX).relay";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -479,7 +566,6 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Relay/Relay.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -496,7 +582,6 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID_PREFIX).relay";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -515,11 +600,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.2;
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID_PREFIX).relay.tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -536,11 +619,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.2;
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID_PREFIX).relay.tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -556,10 +637,8 @@
 		4A2DA8AF2F5650F200247E58 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID_PREFIX).relay.uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -575,10 +654,8 @@
 		4A2DA8B02F5650F200247E58 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID_PREFIX).relay.uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -588,6 +665,86 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TEST_TARGET_NAME = Relay;
+			};
+			name = Release;
+		};
+		4A7E1B072F9A000000C0FFEE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = RelayDirect/RelayDirect.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
+				EXECUTABLE_NAME = Relay;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RelayDirect/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Relay;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Triplane LLC.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID_PREFIX).relay";
+				PRODUCT_MODULE_NAME = Relay;
+				PRODUCT_NAME = "Relay Direct";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "RELAY_DIRECT $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		4A7E1B082F9A000000C0FFEE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = RelayDirect/RelayDirect.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
+				EXECUTABLE_NAME = Relay;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RelayDirect/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Relay;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Triplane LLC.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID_PREFIX).relay";
+				PRODUCT_MODULE_NAME = Relay;
+				PRODUCT_NAME = "Relay Direct";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "RELAY_DIRECT $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
 		};
@@ -630,6 +787,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		4A7E1B062F9A000000C0FFEE /* Build configuration list for PBXNativeTarget "Relay Direct" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4A7E1B072F9A000000C0FFEE /* Debug */,
+				4A7E1B082F9A000000C0FFEE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -652,6 +818,14 @@
 				minimumVersion = 6.2.2;
 			};
 		};
+		4A7E1B0C2F9A000000C0FFEE /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.10.1;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -666,6 +840,26 @@
 			productName = Yams;
 		};
 		4A7E1A092F9A000000C0FFEE /* BorderBeamKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4A7E1A082F9A000000C0FFEE /* XCLocalSwiftPackageReference "ThirdParty/BorderBeamKit" */;
+			productName = BorderBeamKit;
+		};
+		4A7E1B0D2F9A000000C0FFEE /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4A7E1B0C2F9A000000C0FFEE /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+		4A7E1B122F9A000000C0FFEE /* Highlighter */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4A7E1A022F9A000000C0FFEE /* XCLocalSwiftPackageReference "ThirdParty/HighlighterSwift" */;
+			productName = Highlighter;
+		};
+		4A7E1B132F9A000000C0FFEE /* Yams */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4A7E1A052F9A000000C0FFEE /* XCRemoteSwiftPackageReference "Yams" */;
+			productName = Yams;
+		};
+		4A7E1B142F9A000000C0FFEE /* BorderBeamKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 4A7E1A082F9A000000C0FFEE /* XCLocalSwiftPackageReference "ThirdParty/BorderBeamKit" */;
 			productName = BorderBeamKit;

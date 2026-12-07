@@ -1,0 +1,3 @@
+/* The Relay Direct target's product is Relay Direct.app, so its CFBundleName is "Relay Direct". The
+   menu bar, About and Quit show this name instead. */
+CFBundleName = "Relay";

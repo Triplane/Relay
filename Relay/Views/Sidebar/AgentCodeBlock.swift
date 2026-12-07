@@ -156,7 +156,7 @@ struct AgentCodeBlock: View {
         // highlight is 4pt from the header's trailing edge, as from its top and bottom.
         .padding(.trailing, -Self.copyLabelPadding)
         .accessibilityLabel(isConfirming ? "Copied" : "Copy Code")
-        .accessibilityIdentifier("sidebar.agent.code.copy")
+        .uiTarget("sidebar.agent.code.copy")
     }
 
     private func copyForeground(isConfirming: Bool) -> AnyShapeStyle {

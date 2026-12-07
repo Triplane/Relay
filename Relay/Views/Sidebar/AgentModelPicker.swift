@@ -74,7 +74,7 @@ struct AgentModelPickerButton: View {
         .buttonStyle(SubtleIconButtonStyle())
         .accessibilityLabel("Model")
         .accessibilityValue(model?.name ?? "")
-        .accessibilityIdentifier("sidebar.agent.modelPicker")
+        .uiTarget("sidebar.agent.modelPicker")
         .tooltip("Model", description: model.map { "\($0.name) from \($0.providerName)." })
     }
 }

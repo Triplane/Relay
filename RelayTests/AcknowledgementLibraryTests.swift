@@ -79,7 +79,7 @@ struct AcknowledgementLibraryTests {
         let url = Self.repository
             .appendingPathComponent("Relay.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved")
         let resolved = try JSONDecoder().decode(Resolved.self, from: Data(contentsOf: url))
-        let namesByPackage = ["yams": "Yams"]
+        let namesByPackage = ["sparkle": "Sparkle", "yams": "Yams"]
         let library = try library()
 
         for pin in resolved.pins {
