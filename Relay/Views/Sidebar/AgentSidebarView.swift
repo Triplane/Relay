@@ -21,13 +21,15 @@ struct AgentSidebarView: View {
     /// consent (Retry, Continue) is `session.pendingConsent` instead.
     @State private var consentProvider: IntelligenceProvider?
 
-    private static let cornerRadius: CGFloat = 16
-    private static let sendButtonInset: CGFloat = 6
+    static let cornerRadius: CGFloat = 16
+    static let sendButtonInset: CGFloat = 6
     /// Room under the text for the send button.
-    private static let bottomMargin: CGFloat = 26
+    static let bottomMargin: CGFloat = 26
+    static let minimumFieldHeight: CGFloat = 64
+    static let maximumFieldHeight: CGFloat = 200
     /// One turn of the beam, a little quicker than BorderBeamKit's 1.96s, so both turns take
     /// 3.2s.
-    private static let beamRotation: Double = 1.6
+    static let beamRotation: Double = 1.6
     /// How many turns it makes each time the sidebar appears.
     private static let beamTurns: Double = 2
     /// BorderBeamKit's fade-out (its `beam-spec.json`'s `fadeOutSeconds`, which it doesn't
@@ -154,8 +156,8 @@ struct AgentSidebarView: View {
     private var promptField: some View {
         InsetTextEditorRepresentable(
             text: $prompt,
-            minHeight: 64,
-            maxHeight: 200,
+            minHeight: Self.minimumFieldHeight,
+            maxHeight: Self.maximumFieldHeight,
             bottomMargin: Self.bottomMargin,
             onFocusChange: { isFocused = $0 },
             onReturn: send
@@ -167,7 +169,7 @@ struct AgentSidebarView: View {
         .mask {
             Rectangle().padding(.bottom, Self.bottomMargin)
         }
-        .accessibilityIdentifier("sidebar.agent.prompt")
+        .uiTarget("sidebar.agent.prompt")
         .overlay(alignment: .topLeading) {
             if prompt.isEmpty {
                 Text("Ask Agent")
@@ -221,7 +223,7 @@ struct AgentSidebarView: View {
                     .buttonBorderShape(.circle)
                     .disabled(!canSend)
                     .accessibilityLabel("Send")
-                    .accessibilityIdentifier("sidebar.agent.sendButton")
+                    .uiTarget("sidebar.agent.sendButton")
                 }
             }
             .padding(Self.sendButtonInset)

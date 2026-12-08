@@ -6,13 +6,13 @@ This file is an orientation. The code and its comments are the reference, and a 
 
 ## Dependencies
 
-- Three Swift packages. [HighlighterSwift](https://github.com/smittytone/HighlighterSwift) (highlight.js in JavaScriptCore) and BorderBeamKit (the Agent prompt field's beam) are vendored in `ThirdParty/`, with versions and patches in each `VENDOR.md`. [Yams](https://github.com/jpsim/Yams) is resolved remotely and pinned in `Package.resolved`. A new package needs a strong case: keep Relay self-contained.
+- Three Swift packages. [HighlighterSwift](https://github.com/smittytone/HighlighterSwift) (highlight.js in JavaScriptCore) and BorderBeamKit (the Agent prompt field's beam) are vendored in `ThirdParty/`, with versions and patches in each `VENDOR.md`. [Yams](https://github.com/jpsim/Yams) is resolved remotely and pinned in `Package.resolved`, as is [Sparkle](https://github.com/sparkle-project/Sparkle), which only the Relay Direct target links. A new package needs a strong case: keep Relay self-contained.
 - BorderBeamKit's Metal shader is compiled by Xcode, so build with `xcodebuild`, not `swift build`.
 - Request scripts bundle vendored JavaScript libraries (chai, lodash, crypto-js, moment, uuid, ajv, xml2js, cheerio), built by `ThirdParty/ScriptLibraries/build.sh`. Dynamic variables (`{{$guid}}`, `{{$randomEmail}}`, …) read word lists extracted from faker by `ThirdParty/DynamicVariableData/build.sh`. Tests check each `VENDOR.md`'s versions and hashes.
 
 ## Layout
 
-- `Relay.xcodeproj`: the app plus `RelayTests` and `RelayUITests`. Signing lives in `Config/Base.xcconfig` (ad hoc, `com.example.relay`) and an ignored `Config/Signing.local.xcconfig` (see its `.example`). Keep signing settings out of the targets.
+- `Relay.xcodeproj`: two app targets plus `RelayTests` and `RelayUITests`. `Relay` is the App Store version and the tests' host. `Relay Direct` (the version downloaded from the website) adds `RelayDirect/`, Sparkle and the `RELAY_DIRECT` condition; shared code touches its updater only inside `#if RELAY_DIRECT`, and its updater stays off unless `RELAY_UPDATE_FEED_URL` and `RELAY_UPDATE_PUBLIC_KEY` are set (they're empty here). Both targets take their version from `Config/Version.xcconfig`. Signing lives in `Config/Base.xcconfig` (ad hoc, `com.example.relay`) and an ignored `Config/Signing.local.xcconfig` (see its `.example`). Keep signing settings out of the targets.
 - `Relay/Models`: Codable value types (requests, responses, auth, settings, history, Agent chats).
 - `Relay/Services`: `AppState` and its extensions (`AppState+*.swift`), `WindowState`, and one directory per area: `Networking`, `Auth`, `Streaming`, `Connections` (WebSocket), `GraphQL`, `Scripting`, `CodeGen`, `DynamicVariables`, `Import`, `Export`, `OpenAPI`, `Postman`, `OpenCollection`, `Documents` (the shared JSON/YAML tree, the only file that imports Yams), `WorkspaceFolders`, `Persistence`, `MCP`, `Agent` and `Intelligence` (AI providers).
 - `Relay/Views`: the sidebar (`Sidebar/`, an `NSOutlineView` hosting SwiftUI rows), `RequestEditor/`, `ResponseInspector/`, `CodeEditor/`, `WorkspaceManager/`, `Settings/` and `Shared/` controls.
@@ -76,6 +76,7 @@ This file is an orientation. The code and its comments are the reference, and a 
 - Work a view must do once it's laid out (focusing a field, revealing a line) goes through `PendingIntents`, not `DispatchQueue.main.async` or `Task {}`.
 - Code that reads view hierarchies AppKit or SwiftUI built goes through `AppKitIntrospection`, which returns nil when the structure isn't what it expects.
 - Keep existing accessibility identifiers; UI tests rely on them.
+- Name controls with `.uiTarget("id")` rather than `.accessibilityIdentifier`. It wraps the accessibility identifier, and Relay's own builds use it to automate screen recordings such as the videos on relayhttp.com.
 
 ## Help and Acknowledgements
 

@@ -41,3 +41,5 @@ Docs/node_modules/
 
 # Local signing (see Config/Signing.local.xcconfig.example)
 Config/Signing.local.xcconfig
+
+.wrangler/

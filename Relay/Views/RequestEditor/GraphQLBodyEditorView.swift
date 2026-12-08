@@ -80,7 +80,7 @@ struct GraphQLBodyEditorView: View {
                 completionTriggerCharacters: Self.queryTriggers
             )
             .variableExpansionTooltip(for: graphQL.query)
-            .accessibilityIdentifier("request-graphql-query-editor")
+            .uiTarget("request-graphql-query-editor")
         }
     }
 
@@ -264,7 +264,7 @@ struct GraphQLBodyEditorView: View {
                 completionTriggerCharacters: Self.variablesTriggers
             )
             .variableExpansionTooltip(for: graphQL.variables)
-            .accessibilityIdentifier("request-graphql-variables-editor")
+            .uiTarget("request-graphql-variables-editor")
         }
         // Behind the bar's controls, so all of the bar but its button drags the split.
         .background(alignment: .top) {

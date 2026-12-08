@@ -360,6 +360,11 @@ private struct GeneralSettingsView: View {
                 }
             }
 
+            #if RELAY_DIRECT
+            // The downloaded version's update settings (RelayDirect/).
+            UpdateSettingsSection()
+            #endif
+
             Section("Advanced") {
                 Toggle("Show Developer Menu", isOn: $showsDeveloperMenu)
                     .accessibilityIdentifier("settings.general.developerMenu")

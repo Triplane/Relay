@@ -40,11 +40,23 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build
 
       # RelayUITests are left out: their runner can't connect on hosted Macs.
+      # Tests run one at a time: in parallel on the runner's 3 cores, timing-sensitive tests
+      # failed by chance.
       - name: Test
         run: |
           xcodebuild -project Relay.xcodeproj -scheme Relay -configuration Debug \
             -destination platform=macOS -derivedDataPath "$DERIVED_DATA" \
-            CODE_SIGNING_ALLOWED=NO -only-testing:RelayTests test
+            CODE_SIGNING_ALLOWED=NO -only-testing:RelayTests -parallel-testing-enabled NO \
+            -resultBundlePath build/RelayTests.xcresult test
+
+      # The log names failing tests but not their messages; the result bundle has them.
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: RelayTests.xcresult
+          path: build/RelayTests.xcresult
+          retention-days: 14
 
   help:
     runs-on: ubuntu-latest

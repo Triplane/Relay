@@ -76,7 +76,7 @@ struct AgentApprovalCard: View {
                 .textSelection(.enabled)
             if let change = approval.change {
                 AgentToolDiffChip(diff: change)
-                    .accessibilityIdentifier("sidebar.agent.approval.change")
+                    .uiTarget("sidebar.agent.approval.change")
             }
             if !approval.notes.isEmpty {
                 VStack(alignment: .leading, spacing: 2) {
@@ -103,22 +103,22 @@ struct AgentApprovalCard: View {
                 .strokeBorder(theme.cardBorder, lineWidth: 1)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("sidebar.agent.approval")
+        .uiTarget("sidebar.agent.approval")
     }
 
     private var buttons: some View {
         VStack(spacing: 6) {
             Button { answer(.allowed) } label: { buttonLabel("Allow") }
                 .buttonStyle(.beveledProminent)
-                .accessibilityIdentifier("sidebar.agent.approval.allow")
+                .uiTarget("sidebar.agent.approval.allow")
             if approval.grantOrigin != nil {
                 Button { answer(.allowedForChat) } label: { buttonLabel("Allow for This Chat") }
                     .buttonStyle(.beveled)
-                    .accessibilityIdentifier("sidebar.agent.approval.allowForChat")
+                    .uiTarget("sidebar.agent.approval.allowForChat")
             }
             Button { answer(.denied) } label: { buttonLabel("Deny") }
                 .buttonStyle(.beveled)
-                .accessibilityIdentifier("sidebar.agent.approval.deny")
+                .uiTarget("sidebar.agent.approval.deny")
         }
     }
 

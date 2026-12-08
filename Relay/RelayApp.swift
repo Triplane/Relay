@@ -62,6 +62,8 @@ struct RelayApp: App {
     @State private var itemVariablesNavigation = CollectionSettingsNavigation()
     @State private var helpNavigation = HelpNavigation()
     @State private var settingsNavigation = SettingsNavigation()
+    /// Tooling Relay's own builds add (see `AppExtras`).
+    @State private var extras = AppExtras()
     @AppStorage(AppearanceMode.storageKey) private var appearanceMode: String = AppearanceMode.defaultMode.rawValue
     @AppStorage(DeveloperPreferences.showsMenuKey) private var showsDeveloperMenu = false
 
@@ -80,6 +82,20 @@ struct RelayApp: App {
             : IntelligenceController()
         _intelligence = State(initialValue: intelligence)
         _agent = State(initialValue: AgentController(appState: appState, intelligence: intelligence, store: appState.storage))
+        #if RELAY_DIRECT
+        // The downloaded version's updater (RelayDirect/), started at launch.
+        _ = UpdateController.shared
+        #endif
+    }
+
+    /// The AI providers main windows use: the app's, unless `extras` stands in its own.
+    private var windowIntelligence: IntelligenceController {
+        extras.intelligence ?? intelligence
+    }
+
+    /// The Agent main windows use: the app's, unless `extras` stands in its own.
+    private var windowAgent: AgentController {
+        extras.agent ?? agent
     }
 
     private var selectedColorScheme: ColorScheme? {
@@ -102,8 +118,8 @@ struct RelayApp: App {
             ContentView()
                 .environment(appState)
                 .environment(mcpServer)
-                .environment(intelligence)
-                .environment(agent)
+                .environment(windowIntelligence)
+                .environment(windowAgent)
                 .environment(settingsNavigation)
                 .environment(workspaceManagerNavigation)
                 .environment(itemVariablesNavigation)
@@ -118,14 +134,19 @@ struct RelayApp: App {
                     }
                     mcpServer.startIfEnabled()
                     warmUpSyntaxHighlighter()
+                    extras.attach(appState: appState, agent: agent)
                 }
         }
         .defaultSize(width: 1200, height: 800)
         .commands {
             RelayCommands(appState: appState, workspaceManagerNavigation: workspaceManagerNavigation)
+            #if RELAY_DIRECT
+            UpdateCommands(updates: .shared)
+            #endif
             if showsDeveloperMenu {
                 DeveloperCommands(appState: appState, agent: agent, intelligence: intelligence, mcpServer: mcpServer)
             }
+            extras.commands
         }
 
         Window("Relay Help", id: "help") {

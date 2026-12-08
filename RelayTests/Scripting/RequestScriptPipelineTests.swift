@@ -251,7 +251,10 @@ struct RequestScriptPipelineTests {
 
     @Test func cancellingDuringPreRequestLeavesNothingBehind() async {
         let fixture = PipelineFixture()
-        fixture.setScripts(.request(fixture.requestId), pre: "await new Promise(r => setTimeout(r, 2000)); pm.environment.set('token', 'late');")
+        // The wait is long, though under the 30 s phase limit, so the cancel still lands while the
+        // script waits when the main actor is seconds late on a busy machine. Cancelling returns at
+        // once, so the test doesn't take this long.
+        fixture.setScripts(.request(fixture.requestId), pre: "await new Promise(r => setTimeout(r, 20000)); pm.environment.set('token', 'late');")
 
         let send = fixture.appState.sendRequest(fixture.requestId)
         // Give the script time to start, so the cancel lands while it's waiting.

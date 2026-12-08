@@ -79,7 +79,7 @@ struct SidebarModePicker: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("sidebar.modePicker")
+        .uiTarget("sidebar.modePicker")
     }
 
     private func button(for mode: SidebarMode) -> some View {
