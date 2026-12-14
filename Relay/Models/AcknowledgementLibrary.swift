@@ -29,21 +29,29 @@ nonisolated struct AcknowledgementLibrary: Sendable {
     let sections: [Section]
 
     private static let sources = [
-        (title: "Libraries", resource: "relay-acknowledgements-libraries"),
-        (title: "Script Libraries", resource: "relay-vendor-licenses"),
-        (title: "Dynamic Variables", resource: "relay-dynamic-data-licenses"),
-        (title: "Artwork and Themes", resource: "relay-acknowledgements-artwork"),
+        (title: "Libraries", resources: ["relay-acknowledgements-libraries"] + AppExtras.libraryAcknowledgements),
+        (title: "Script Libraries", resources: ["relay-vendor-licenses"]),
+        (title: "Dynamic Variables", resources: ["relay-dynamic-data-licenses"]),
+        (title: "Artwork and Themes", resources: ["relay-acknowledgements-artwork"]),
     ]
 
     /// Nil if any file is missing: a partial list would leave out something Relay has to credit.
     static let bundled: AcknowledgementLibrary? = {
         var sections: [Section] = []
         for source in sources {
-            guard
-                let url = Bundle.main.url(forResource: source.resource, withExtension: "txt"),
-                let text = try? String(contentsOf: url, encoding: .utf8)
-            else { return nil }
-            sections.append(Section(title: source.title, entries: parse(text, idPrefix: source.resource)))
+            var entries: [Acknowledgement] = []
+            for resource in source.resources {
+                guard
+                    let url = Bundle.main.url(forResource: resource, withExtension: "txt"),
+                    let text = try? String(contentsOf: url, encoding: .utf8)
+                else { return nil }
+                entries += parse(text, idPrefix: resource)
+            }
+            // One file keeps its own order; entries from several are put in order by name.
+            if source.resources.count > 1 {
+                entries.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            }
+            sections.append(Section(title: source.title, entries: entries))
         }
         return AcknowledgementLibrary(sections: sections)
     }()

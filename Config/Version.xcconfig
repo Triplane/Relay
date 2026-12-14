@@ -1,6 +1,5 @@
-// The version of both app targets. CURRENT_PROJECT_VERSION (CFBundleVersion) must increase with
-// every build shipped through either channel: Sparkle compares it to decide what's newer, and App
-// Store Connect refuses a number it has seen.
+// The app's version. CURRENT_PROJECT_VERSION (CFBundleVersion) must increase with every build that
+// ships.
 
 MARKETING_VERSION = 1.0
 CURRENT_PROJECT_VERSION = 2

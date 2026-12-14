@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Hooks for tooling that Relay's own builds add (screen-recording support) and that isn't part of
-/// this repository. Here they do nothing.
+/// Hooks for what Relay's official builds add that isn't part of this repository. Here they do
+/// nothing.
 @MainActor
 final class AppExtras {
     /// The AI providers main windows use in place of the app's. Always nil here.
@@ -15,6 +15,12 @@ final class AppExtras {
 
     /// The menus the app adds. None here.
     var commands: some Commands { EmptyCommands() }
+
+    /// Sections added to Settings → General. None here.
+    static var generalSettings: some View { EmptyView() }
+
+    /// License files in the app bundle for libraries added to those every build has. None here.
+    nonisolated static var libraryAcknowledgements: [String] { [] }
 }
 
 extension View {
