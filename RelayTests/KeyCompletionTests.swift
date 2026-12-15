@@ -248,6 +248,19 @@ struct KeyCompletionPanelPlacementTests {
         #expect(origin.x == anchor.minX)
         #expect(origin.y == anchor.maxY + 8)
     }
+
+    @Test func aPanelPreferringAboveGoesBelowOnlyWithoutRoomAbove() {
+        let screen = CGRect(x: 0, y: 0, width: 1000, height: 800)
+        let size = CGSize(width: 240, height: 200)
+
+        let roomAbove = CGRect(x: 100, y: 400, width: 0, height: 30)
+        let above = KeyCompletionPanelPlacement.origin(for: size, relativeTo: roomAbove, within: screen, gap: 2, preferringAbove: true)
+        #expect(above.y == roomAbove.maxY + 2)
+
+        let nearTop = CGRect(x: 100, y: 700, width: 0, height: 30)
+        let below = KeyCompletionPanelPlacement.origin(for: size, relativeTo: nearTop, within: screen, gap: 2, preferringAbove: true)
+        #expect(below.y == nearTop.minY - size.height - 2)
+    }
 }
 
 @MainActor

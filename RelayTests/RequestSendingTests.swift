@@ -42,6 +42,34 @@ struct RequestCancellationTests {
         #expect(signedAt.values == [1_700_000_000])
     }
 
+    @Test func theSnapshotKeepsTheBodyWithItsVariablesResolved() async throws {
+        let (appState, draftId) = makeAppState { request, _ in okResult(for: request) }
+        appState.workspaces[0].variables = [KeyValuePair(key: "userId", value: "42")]
+        appState.requests[draftId]?.method = .post
+        appState.requests[draftId]?.body = .json(#"{"user": "{{userId}}"}"#)
+
+        appState.sendRequest(draftId)
+
+        #expect(await eventually { appState.responses[draftId] != nil })
+        #expect(appState.responses[draftId]?.requestSnapshot?.body == .json(#"{"user": "42"}"#))
+        #expect(appState.history.first?.request.body == .json(#"{"user": "{{userId}}"}"#))
+        #expect(appState.history.first?.response?.requestSnapshot?.body == .json(#"{"user": "42"}"#))
+    }
+
+    @Test func historyKeepsABodySentAsWrittenOnce() async throws {
+        let (appState, draftId) = makeAppState { request, _ in okResult(for: request) }
+        appState.requests[draftId]?.method = .post
+        appState.requests[draftId]?.body = .json(#"{"user": 42}"#)
+
+        appState.sendRequest(draftId)
+
+        #expect(await eventually { appState.responses[draftId] != nil })
+        #expect(appState.responses[draftId]?.requestSnapshot?.body == .json(#"{"user": 42}"#))
+        #expect(appState.history.first?.request.body == .json(#"{"user": 42}"#))
+        #expect(appState.history.first?.response?.requestSnapshot != nil)
+        #expect(appState.history.first?.response?.requestSnapshot?.body == nil)
+    }
+
     @Test func preferencesComeFromTheAppStateNotTheBuilder() async throws {
         let userAgents = Recorder<String?>()
         let (appState, workspace) = TestAppState.make { request, context in

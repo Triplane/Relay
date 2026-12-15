@@ -74,13 +74,13 @@ struct GlobalSettingsEditorView: View {
                         onOffField(
                             title: "Follow Original Method",
                             isOn: $followsOriginalMethod,
-                            note: "Repeat the method and body after a 301 or 302 instead of switching to GET",
+                            note: "Keeps the method and body after a 301 or 302 redirect instead of switching to GET.",
                             identifier: "global-settings-original-method"
                         )
                         onOffField(
                             title: "Keep Authorization Across Origins",
                             isOn: $keepsAuthorizationAcrossOrigins,
-                            note: "Send the Authorization header when a redirect leads to another host, scheme or port.",
+                            note: "Sends the Authorization header when a redirect leads to another host, scheme or port.",
                             identifier: "global-settings-keep-authorization"
                         )
                     }
@@ -194,9 +194,9 @@ struct GlobalSettingsEditorView: View {
 
     private var modeNote: String {
         switch proxyMode {
-        case .system: "Uses the proxy in System Settings → Network, including automatic configuration."
-        case .none: "Every request connects directly, even when System Settings sets a proxy."
-        case .custom: "Every request goes through this proxy."
+        case .system: "Uses the proxy set in System Settings."
+        case .none: "Requests connect directly."
+        case .custom: "Requests use the proxy below."
         }
     }
 

@@ -1417,7 +1417,8 @@ final class AppState {
                 method: resolvedRequest.method.rawValue,
                 url: resolvedRequest.url,
                 headers: NetworkService.shared.requestHeaders(for: resolvedRequest, defaults: requestDefaults, cookies: prepared.cookies),
-                queryParams: resolvedRequest.queryParams
+                queryParams: resolvedRequest.queryParams,
+                body: resolvedRequest.body
             )
 
             // Post-response scripts need a response; a send that failed outright has none.
@@ -1615,6 +1616,10 @@ final class AppState {
         // Bodies kept for switching type back are editing state, not part of what was sent.
         var sent = request
         sent.inactiveBodies = []
+        // A body sent as written (no variables, no script edits) is already in the entry's request.
+        if recorded.requestSnapshot?.body == sent.body {
+            recorded.requestSnapshot?.body = nil
+        }
         let entry = HistoryEntry(request: sent, response: recorded)
         history.insert(entry, at: 0)
         let maxEntries = preferences.maxHistoryEntries

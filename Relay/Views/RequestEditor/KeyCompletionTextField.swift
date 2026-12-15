@@ -307,8 +307,12 @@ final class KeyCompletionPanel: FloatingPanel, NSTableViewDataSource, NSTableVie
     var usesMonospacedTitles = false
 
     var selectedSuggestion: KeyCompletionSuggestion? {
-        guard let suggestionIndex = suggestionIndex(forTableRow: tableView.selectedRow) else { return nil }
-        return suggestions[suggestionIndex]
+        selectedSuggestionIndex.map { suggestions[$0] }
+    }
+
+    /// The selected suggestion's index in `suggestions`.
+    var selectedSuggestionIndex: Int? {
+        suggestionIndex(forTableRow: tableView.selectedRow)
     }
 
     init() {
@@ -409,9 +413,16 @@ final class KeyCompletionPanel: FloatingPanel, NSTableViewDataSource, NSTableVie
     }
 
     /// Shows the panel below (or, without room, above) a rectangle in screen coordinates, such as
-    /// a text view's caret.
-    func show(anchoredTo anchor: NSRect, in parentWindow: NSWindow, appearance: NSAppearance, width: CGFloat, gap: CGFloat) {
-        placement = Placement(anchor: anchor, parentWindow: parentWindow, width: width, gap: gap)
+    /// a text view's caret. `preferringAbove` tries above first, for a field at the bottom of a pane.
+    func show(
+        anchoredTo anchor: NSRect,
+        in parentWindow: NSWindow,
+        appearance: NSAppearance,
+        width: CGFloat,
+        gap: CGFloat,
+        preferringAbove: Bool = false
+    ) {
+        placement = Placement(anchor: anchor, parentWindow: parentWindow, width: width, gap: gap, prefersAbove: preferringAbove)
         guard let frame = laidOutFrame() else {
             dismiss()
             return
@@ -451,7 +462,8 @@ final class KeyCompletionPanel: FloatingPanel, NSTableViewDataSource, NSTableVie
             for: panelSize,
             relativeTo: placement.anchor,
             within: screen.visibleFrame,
-            gap: placement.gap
+            gap: placement.gap,
+            preferringAbove: placement.prefersAbove
         )
 
         return NSRect(origin: origin, size: panelSize)
@@ -578,6 +590,7 @@ private extension KeyCompletionPanel {
         weak var parentWindow: NSWindow?
         var width: CGFloat
         var gap: CGFloat
+        var prefersAbove: Bool
     }
 }
 
@@ -607,10 +620,16 @@ nonisolated enum KeyCompletionPanelPlacement {
         for panelSize: CGSize,
         relativeTo anchor: CGRect,
         within visibleFrame: CGRect,
-        gap: CGFloat
+        gap: CGFloat,
+        preferringAbove: Bool = false
     ) -> CGPoint {
         let belowY = anchor.minY - panelSize.height - gap
-        let y = belowY >= visibleFrame.minY ? belowY : anchor.maxY + gap
+        let aboveY = anchor.maxY + gap
+        let fitsBelow = belowY >= visibleFrame.minY
+        let fitsAbove = aboveY + panelSize.height <= visibleFrame.maxY
+        let y = preferringAbove
+            ? (fitsAbove || !fitsBelow ? aboveY : belowY)
+            : (fitsBelow ? belowY : aboveY)
         let maximumX = max(visibleFrame.minX, visibleFrame.maxX - panelSize.width)
         let x = min(max(anchor.minX, visibleFrame.minX), maximumX)
         return CGPoint(x: x, y: y)

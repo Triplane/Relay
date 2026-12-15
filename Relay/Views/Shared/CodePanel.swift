@@ -39,6 +39,8 @@ struct CodePanelIconButton: View {
     var shortcutAside: String? = nil
     /// Briefly swaps the icon for a green checkmark after the action, e.g. to confirm a copy.
     var confirmsWithCheckmark = false
+    /// Keeps the highlight lit while what the button opens is showing, such as a search field.
+    var isActive = false
     let action: () -> Void
 
     @State private var confirmation = CheckmarkConfirmation()
@@ -50,7 +52,7 @@ struct CodePanelIconButton: View {
         } label: {
             CodePanelIcon(systemImage: systemImage, isConfirming: confirmation.isShowing)
         }
-        .buttonStyle(SubtleIconButtonStyle())
+        .buttonStyle(SubtleIconButtonStyle(isActive: isActive))
         .tooltip(label, description: tooltipDescription, shortcutAside: shortcutAside)
         .accessibilityLabel(label)
     }
@@ -100,6 +102,111 @@ struct CodePanelMenuButton: View {
             tooltip: Tooltip(title: label, description: tooltipDescription)
         ) {
             CodePanelIcon(systemImage: systemImage)
+        }
+    }
+}
+
+/// An icon button in a `CodePanel` control bar joined to a chevron that drops a menu of its
+/// options, such as Search beside how it matches. Hovering lights both halves, and `isActive`
+/// keeps them lit while what the button opens is showing. Without `showsMenu` it's the icon
+/// button alone, rounded all round.
+struct CodePanelSplitButton: View {
+    let systemImage: String
+    let label: String
+    var shortcutAside: String? = nil
+    /// The main half's shortcut; the chevron has none.
+    var keyboardShortcut: KeyboardShortcut? = nil
+    var isActive = false
+    var identifier: String? = nil
+    let action: () -> Void
+    let menuLabel: String
+    var menuIdentifier: String? = nil
+    let menuItems: [OverflowMenuItem]
+    var showsMenu = true
+
+    static let gap: CGFloat = 1
+    static let chevronWidth: CGFloat = 16
+
+    @State private var isHovered = false
+    @State private var isMenuOpen = false
+    @State private var menuPresenter = NSMenuPresenter()
+
+    var body: some View {
+        HStack(spacing: Self.gap) {
+            Button(action: action) {
+                CodePanelIcon(systemImage: systemImage)
+            }
+            .buttonStyle(SplitSegmentStyle(roundedEdges: showsMenu ? .leading : .all, isLit: isHovered, isActive: isActive))
+            .keyboardShortcut(keyboardShortcut)
+            .tooltip(label, shortcutAside: shortcutAside)
+            .accessibilityLabel(label)
+            .accessibilityIdentifier(identifier ?? "")
+
+            if showsMenu {
+                Button(action: presentMenu) {
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: Self.chevronWidth, height: 32)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(SplitSegmentStyle(roundedEdges: .trailing, isLit: isHovered, isActive: isActive || isMenuOpen))
+                .background(MenuAnchorView(anchor: menuPresenter.anchor))
+                .tooltip(menuLabel)
+                .accessibilityLabel(menuLabel)
+                .accessibilityIdentifier(menuIdentifier ?? "")
+            }
+        }
+        .fixedSize()
+        .onHover { isHovered = $0 }
+    }
+
+    private func presentMenu() {
+        menuPresenter.present(menuItems) { isOpen in
+            isMenuOpen = isOpen
+        }
+    }
+}
+
+/// One half of a `CodePanelSplitButton`: `SubtleIconButtonStyle`'s fills, rounded only on the
+/// outside so the two halves read as one control split by a gap.
+private struct SplitSegmentStyle: ButtonStyle {
+    let roundedEdges: HorizontalEdge.Set
+    /// Whether the pointer is over the control, either half.
+    let isLit: Bool
+    let isActive: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        Segment(configuration: configuration, roundedEdges: roundedEdges, isLit: isLit, isActive: isActive)
+    }
+
+    private struct Segment: View {
+        let configuration: Configuration
+        let roundedEdges: HorizontalEdge.Set
+        let isLit: Bool
+        let isActive: Bool
+        @Environment(\.isEnabled) private var isEnabled
+
+        var body: some View {
+            let leading: CGFloat = roundedEdges.contains(.leading) ? 6 : 0
+            let trailing: CGFloat = roundedEdges.contains(.trailing) ? 6 : 0
+            let shape = UnevenRoundedRectangle(
+                topLeadingRadius: leading,
+                bottomLeadingRadius: leading,
+                bottomTrailingRadius: trailing,
+                topTrailingRadius: trailing
+            )
+            configuration.label
+                .opacity(isEnabled ? 1 : 0.4)
+                .background(shape.fill(fill(isPressed: configuration.isPressed)))
+                .contentShape(shape)
+        }
+
+        private func fill(isPressed: Bool) -> Color {
+            guard isEnabled else { return .clear }
+            if isPressed { return Color.primary.opacity(0.15) }
+            if isActive { return Color.primary.opacity(0.12) }
+            return isLit ? Color.primary.opacity(0.08) : .clear
         }
     }
 }

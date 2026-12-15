@@ -440,6 +440,8 @@ struct HighlightedCodeView: NSViewRepresentable {
     let code: HighlightedCode
     /// Background painted by the text view and the line-number gutter; see `CodeEditorView`.
     var backgroundColor: NSColor = .textBackgroundColor
+    /// Marks its matches in the text; nil for a view that can't be searched.
+    var search: CodeSearch?
 
     func makeNSView(context: Context) -> CodeEditorContainerView {
         let container = CodeEditorContainerView()
@@ -453,6 +455,7 @@ struct HighlightedCodeView: NSViewRepresentable {
 
     func updateNSView(_ container: CodeEditorContainerView, context: Context) {
         container.backgroundColor = backgroundColor
+        search?.attach(container)
         // The same instance is the common case on re-render and costs nothing to check. A distinct
         // but equal instance comes from preparing the same body again, where comparing is still
         // cheaper than replacing the text and losing the scroll position.
@@ -473,6 +476,7 @@ struct HighlightedCodeView: NSViewRepresentable {
         textView.setSelectedRange(NSRange(location: 0, length: 0))
         textView.scrollToBeginningOfDocument(nil)
         container.gutterView.needsDisplay = true
+        search?.textDidChange()
     }
 
     func makeCoordinator() -> Coordinator {
@@ -497,6 +501,8 @@ final class CodeEditorContainerView: NSView {
     let scrollView = NSScrollView()
     let textView: NSTextView
     let gutterView = LineNumberGutterView()
+    /// Where the search matches are, along the scroller.
+    let searchMarkerStrip = SearchMarkerStripView()
     /// Owns the text system: a text view built on a container it was given doesn't keep its
     /// storage alive.
     private let textStorage = NSTextStorage()
@@ -530,6 +536,10 @@ final class CodeEditorContainerView: NSView {
             TooltipPresenter.shared.updateBackground(tooltipBackground, owner: tooltipOwner)
         }
     }
+
+    /// Search matches marked in the text (`CodeSearch`), and which of them is current.
+    private(set) var searchMatches: [NSRange] = []
+    private(set) var currentSearchMatch: Int?
 
     private let tooltipOwner = UUID()
     private var hoveredDiagnostic: CodeDiagnostic?
@@ -578,6 +588,7 @@ final class CodeEditorContainerView: NSView {
 
         addSubview(scrollView)
         addSubview(gutterView)
+        addSubview(searchMarkerStrip)
         applyBackgroundColor()
 
         // Redraw the line numbers as the text scrolls past them.
@@ -620,8 +631,19 @@ final class CodeEditorContainerView: NSView {
             width: max(0, bounds.width - gutterWidth),
             height: bounds.height
         )
-        // A new width rewraps the text under the line numbers.
+        let markerWidth = NSScroller.scrollerWidth(for: .regular, scrollerStyle: scrollView.scrollerStyle)
+        searchMarkerStrip.frame = NSRect(
+            x: scrollView.frame.maxX - markerWidth,
+            y: 0,
+            width: markerWidth,
+            height: bounds.height
+        )
+        // A new width rewraps the text under the line numbers, and moves the search markers of
+        // text placed by its layout.
         gutterView.needsDisplay = true
+        if !searchMatches.isEmpty, searchMarkersFollowLayout, textView.bounds.width != searchMarkerTextWidth {
+            updateSearchMarkers()
+        }
         pendingIntents.fulfill(in: self)
     }
 
@@ -745,6 +767,119 @@ final class CodeEditorContainerView: NSView {
         return (diagnostic, textView.convert(rect, to: nil))
     }
 
+    // MARK: Search
+
+    static let searchMatchColor = NSColor.findHighlightColor.withAlphaComponent(0.35)
+    static let currentSearchMatchColor = NSColor.findHighlightColor
+    /// On the find highlight's yellow, in either appearance.
+    static let currentSearchMatchTextColor = NSColor.black
+
+    /// Marks `matches` in the text, `current` most strongly. Like diagnostics, the marks are
+    /// temporary attributes, so the highlighted text storage is untouched.
+    func showSearchMatches(_ matches: [NSRange], current: Int?) {
+        guard let layoutManager = textView.layoutManager else { return }
+        let length = (textView.string as NSString).length
+        let everything = NSRange(location: 0, length: length)
+        layoutManager.removeTemporaryAttribute(.backgroundColor, forCharacterRange: everything)
+        layoutManager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: everything)
+        searchMatches = matches.filter { NSMaxRange($0) <= length }
+        currentSearchMatch = nil
+        for match in searchMatches {
+            layoutManager.addTemporaryAttribute(.backgroundColor, value: Self.searchMatchColor, forCharacterRange: match)
+        }
+        setCurrentSearchMatch(current)
+        updateSearchMarkers()
+    }
+
+    /// Text up to this long has its search markers placed where its layout puts each match;
+    /// longer text is placed by character offset, which needs no layout.
+    static let exactSearchMarkerLength = 100_000
+    /// The text width the markers were last placed for from the layout.
+    private var searchMarkerTextWidth: CGFloat = -1
+
+    private var searchMarkersFollowLayout: Bool {
+        textStorage.length <= Self.exactSearchMarkerLength
+    }
+
+    private func updateSearchMarkers() {
+        let length = textStorage.length
+        guard !searchMatches.isEmpty, length > 0 else {
+            searchMarkerStrip.positions = []
+            return
+        }
+        guard searchMarkersFollowLayout,
+              let layoutManager = textView.layoutManager,
+              let textContainer = textView.textContainer else {
+            searchMarkerStrip.positions = searchMatches.map { CGFloat($0.location) / CGFloat(length) }
+            return
+        }
+        layoutManager.ensureLayout(for: textContainer)
+        let top = textView.textContainerOrigin.y
+        let height = layoutManager.usedRect(for: textContainer).height + 2 * top
+        guard height > 0 else { return }
+        searchMarkerTextWidth = textView.bounds.width
+        searchMarkerStrip.positions = searchMatches.map { match in
+            let glyphIndex = layoutManager.glyphIndexForCharacter(at: match.location)
+            let line = layoutManager.lineFragmentRect(forGlyphAt: glyphIndex, effectiveRange: nil)
+            return (line.midY + top) / height
+        }
+    }
+
+    /// Moves the strongest mark to another of the matches, restyling only the two that change.
+    func setCurrentSearchMatch(_ index: Int?) {
+        guard let layoutManager = textView.layoutManager else { return }
+        if let previous = currentSearchMatch, previous < searchMatches.count {
+            let range = searchMatches[previous]
+            layoutManager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: range)
+            layoutManager.addTemporaryAttribute(.backgroundColor, value: Self.searchMatchColor, forCharacterRange: range)
+        }
+        currentSearchMatch = index.flatMap { $0 < searchMatches.count ? $0 : nil }
+        if let current = currentSearchMatch {
+            layoutManager.addTemporaryAttributes([
+                .backgroundColor: Self.currentSearchMatchColor,
+                .foregroundColor: Self.currentSearchMatchTextColor,
+            ], forCharacterRange: searchMatches[current])
+        }
+    }
+
+    /// Scrolls the current match to the middle of the view unless it's already in view, once the
+    /// view is laid out. `indicating` also bounces it, as stepping through matches does.
+    func revealCurrentSearchMatch(indicating: Bool) {
+        pendingIntents.request(.revealSearchMatch, of: self) { [weak self] in
+            guard let self, let current = currentSearchMatch, current < searchMatches.count,
+                  let layoutManager = textView.layoutManager,
+                  let textContainer = textView.textContainer else { return }
+            let range = searchMatches[current]
+            guard NSMaxRange(range) <= (textView.string as NSString).length else { return }
+
+            let glyphRange = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+            // Non-contiguous layout may not have reached the match yet.
+            layoutManager.ensureLayout(forGlyphRange: glyphRange)
+            let origin = textView.textContainerOrigin
+            let rect = layoutManager.boundingRect(forGlyphRange: glyphRange, in: textContainer)
+                .offsetBy(dx: origin.x, dy: origin.y)
+            let visible = textView.visibleRect
+            if !visible.contains(rect) {
+                let margin = max(0, (visible.height - rect.height) / 2)
+                textView.scrollToVisible(rect.insetBy(dx: 0, dy: -margin))
+            }
+            if indicating {
+                textView.showFindIndicator(for: range)
+            }
+        }
+    }
+
+    /// The first character at the top of the visible text, where a new search starts looking.
+    var firstVisibleCharacterIndex: Int {
+        guard let layoutManager = textView.layoutManager,
+              let textContainer = textView.textContainer,
+              (textView.string as NSString).length > 0 else { return 0 }
+        let origin = textView.textContainerOrigin
+        let top = NSPoint(x: 0, y: max(0, textView.visibleRect.minY - origin.y))
+        let glyphIndex = layoutManager.glyphIndex(for: top, in: textContainer)
+        return layoutManager.characterIndexForGlyph(at: glyphIndex)
+    }
+
     private func applyBackgroundColor() {
         // A clear background draws nothing, so whatever is behind the editor shows through.
         let drawsBackground = backgroundColor != .clear
@@ -866,6 +1001,9 @@ final class LineNumberGutterView: NSView {
         super.init(frame: frameRect)
 
         wantsLayer = true
+        // Views no longer clip their drawing by default, which let the numbers of rows scrolled
+        // partly out of view spill over the bars above and below the editor.
+        clipsToBounds = true
         layer?.addSublayer(separatorLayer)
         applyColors()
     }

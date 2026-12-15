@@ -82,7 +82,8 @@ struct RequestEditorView: View {
                 if isHistory {
                     HistoryRequestOverviewView(
                         request: requestBinding.wrappedValue,
-                        snapshot: appState.responses[requestId]?.requestSnapshot
+                        // A viewed history entry's response is the window's, not in `responses`.
+                        snapshot: windowState.currentResponse?.requestSnapshot
                     )
                 } else {
                     if let location = appState.isRequestReadOnly(requestId) ? appState.locateItem(requestId) : nil {

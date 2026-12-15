@@ -7,12 +7,20 @@ import SwiftUI
 struct OnboardingView: View {
     /// The onboarding screens, in order. Continue moves to the next one and closes the sheet after
     /// the last.
-    enum Step: CaseIterable {
+    enum Step {
         case welcome
         case appearance
         case agents
+        /// The step `AppExtras.onboardingStep` draws, shown only while `hasOnboardingStep`.
+        case extra
         case importing
     }
+
+    /// The steps this build shows, in order. The extra step comes before Import, whose buttons
+    /// close the sheet.
+    private static let steps: [Step] = [.welcome, .appearance, .agents]
+        + (AppExtras.hasOnboardingStep ? [.extra] : [])
+        + [.importing]
 
     static let width: CGFloat = 480
     /// Fixed so the sheet doesn't resize between steps; the buttons sit at the bottom.
@@ -63,11 +71,18 @@ struct OnboardingView: View {
     }
 
     private var isFirstStep: Bool {
-        step == Step.allCases.first
+        step == Self.steps.first
     }
 
     private var isLastStep: Bool {
-        step == Step.allCases.last
+        step == Self.steps.last
+    }
+
+    private var stepStyle: OnboardingStepStyle {
+        OnboardingStepStyle(
+            iconColor: stepIconColor,
+            headingStyle: colorScheme == .dark ? AnyShapeStyle(headingFill) : AnyShapeStyle(.primary)
+        )
     }
 
     var body: some View {
@@ -92,6 +107,9 @@ struct OnboardingView: View {
                     .transition(.push(from: pushEdge))
             case .agents:
                 stepContent(agents)
+                    .transition(.push(from: pushEdge))
+            case .extra:
+                stepContent(AppExtras.onboardingStep(style: stepStyle))
                     .transition(.push(from: pushEdge))
             case .importing:
                 stepContent(importing)
@@ -424,10 +442,7 @@ struct OnboardingView: View {
     /// A step's title: the heading gradient in dark mode, which is too pale for a light background,
     /// and primary text in light mode.
     private func heading(_ title: String) -> some View {
-        Text(title)
-            .font(.system(size: 32, weight: .bold))
-            .foregroundStyle(colorScheme == .dark ? AnyShapeStyle(headingFill) : AnyShapeStyle(.primary))
-            .accessibilityAddTraits(.isHeader)
+        stepStyle.heading(title)
     }
 
     private var continueButton: some View {
@@ -471,7 +486,7 @@ struct OnboardingView: View {
     }
 
     private func advance() {
-        let steps = Step.allCases
+        let steps = Self.steps
         if let index = steps.firstIndex(of: step), index + 1 < steps.count {
             show(steps[index + 1], from: .trailing)
         } else {
@@ -480,7 +495,7 @@ struct OnboardingView: View {
     }
 
     private func goBack() {
-        let steps = Step.allCases
+        let steps = Self.steps
         if let index = steps.firstIndex(of: step), index > 0 {
             show(steps[index - 1], from: .leading)
         }
@@ -514,6 +529,24 @@ private extension View {
     /// like Continue's.
     func secondaryButtonTint() -> some View {
         tint(nil)
+    }
+}
+
+/// How a step colors its icon and draws its heading, for a step drawn outside `OnboardingView`
+/// (`AppExtras.onboardingStep`), so it matches the others.
+struct OnboardingStepStyle {
+    /// The steps' icon color: the theme's accent, or #00CDFF.
+    let iconColor: Color
+    /// The heading's fill: the heading gradient in dark mode, which is too pale for a light
+    /// background, and primary text in light mode.
+    let headingStyle: AnyShapeStyle
+
+    /// A step's title.
+    func heading(_ title: String) -> some View {
+        Text(title)
+            .font(.system(size: 32, weight: .bold))
+            .foregroundStyle(headingStyle)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

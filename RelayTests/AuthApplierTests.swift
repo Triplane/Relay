@@ -188,6 +188,7 @@ struct SentSnapshotTests {
         #expect(contentType?.hasPrefix("multipart/form-data; boundary=Relay-") == true)
         #expect(snapshot.queryParams.map(\.key) == ["api_key"])
         #expect(snapshot.url == "https://example.com/upload")
+        #expect(snapshot.body == request.body)
     }
 
     @Test func nothingSentMeansNoSnapshot() async {

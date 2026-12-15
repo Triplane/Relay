@@ -343,6 +343,12 @@ class InsetNSTextField: NSTextField, InsetTextFieldControl {
     /// rather than on the cell, which AppKit may copy.
     private(set) lazy var maskedFieldEditor = MaskedFieldEditor.make()
 
+    /// The field editor the field edits with, or nil for the window's shared one. A subclass that
+    /// draws in its editor, such as the response filter's, returns one of its own.
+    var ownFieldEditor: NSTextView? {
+        revealsOnHover ? maskedFieldEditor : nil
+    }
+
     private var isHovered = false {
         didSet {
             if isHovered != oldValue, revealsOnHover {
@@ -532,12 +538,10 @@ private final class InsetTextFieldCell: NSTextFieldCell {
         super.endEditing(textObj)
     }
 
-    // A masked field edits with its own field editor rather than the window's shared one.
+    // A masked field, among others, edits with its own field editor rather than the window's
+    // shared one.
     override func fieldEditor(for controlView: NSView) -> NSTextView? {
-        guard let field = controlView as? InsetNSTextField, field.revealsOnHover else {
-            return super.fieldEditor(for: controlView)
-        }
-        return field.maskedFieldEditor
+        (controlView as? InsetNSTextField)?.ownFieldEditor ?? super.fieldEditor(for: controlView)
     }
 
     // The cell, not the field, is the accessibility element. A masked field reports itself as a

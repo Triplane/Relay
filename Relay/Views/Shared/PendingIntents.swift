@@ -6,6 +6,8 @@ enum ViewIntent: Hashable {
     case focus
     /// Select and scroll to a line of a code editor.
     case revealLine
+    /// Scroll a code view's current search match into view.
+    case revealSearchMatch
     /// Lay the rename field over a sidebar row's title.
     case beginRename
     /// Apply sidebar updates held back while the outline view was busy.

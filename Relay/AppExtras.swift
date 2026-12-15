@@ -19,6 +19,12 @@ final class AppExtras {
     /// Sections added to Settings → General. None here.
     static var generalSettings: some View { EmptyView() }
 
+    /// Whether onboarding shows the step `onboardingStep` draws. Never here.
+    static var hasOnboardingStep: Bool { false }
+
+    /// An onboarding step added to those every build has. None here.
+    static func onboardingStep(style: OnboardingStepStyle) -> some View { EmptyView() }
+
     /// License files in the app bundle for libraries added to those every build has. None here.
     nonisolated static var libraryAcknowledgements: [String] { [] }
 }

@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Read-only overview of a request loaded from history. Params and headers come from the
-/// response's `RequestSnapshot` when there is one, since that is what actually went out
-/// (resolved variables, auth, cookies, default headers); otherwise from the stored request.
+/// Read-only overview of a request loaded from history. Everything comes from the response's
+/// `RequestSnapshot` when there is one, since that is what actually went out (resolved variables,
+/// auth, cookies, default headers); otherwise, and for a body the snapshot leaves out because it
+/// went as written, from the stored request.
 struct HistoryRequestOverviewView: View {
     let request: HTTPRequestModel
     let snapshot: RequestSnapshot?
@@ -16,12 +17,23 @@ struct HistoryRequestOverviewView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Title bar
-            HStack(spacing: 0) {
+            HStack(spacing: 8) {
                 Text("Request")
                     .font(.system(size: 15, weight: .semibold))
                     .padding(.leading, 8)
                     .accessibilityAddTraits(.isHeader)
-                Spacer()
+                HStack(spacing: 8) {
+                    MethodBadge(badge: badge, compact: true)
+                        .fixedSize()
+                    Text(sentURL)
+                        .font(.system(size: Metrics.FontSize.body))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("history-request-endpoint")
+                Spacer(minLength: 0)
             }
             .frame(height: TabBarMetrics.height)
             .background(WindowBackgroundMaterial())
@@ -64,7 +76,7 @@ struct HistoryRequestOverviewView: View {
                             cardLabel("Subprotocols")
                         } content: {
                             ReadOnlyKeyValueTable(
-                                pairs: (request.webSocket?.subprotocols ?? []).enumerated().map { index, name in
+                                pairs: subprotocols.enumerated().map { index, name in
                                     KeyValuePair(key: "\(index + 1)", value: name)
                                 },
                                 keyTitle: "Order",
@@ -113,6 +125,23 @@ struct HistoryRequestOverviewView: View {
         }
     }
 
+    // MARK: - Endpoint
+
+    /// The method sent, or for a connection its protocol.
+    private var badge: RequestBadge {
+        guard !request.isConnection,
+              let method = snapshot.flatMap({ HTTPMethod(rawValue: $0.method) }) else { return RequestBadge(request) }
+        return .method(method)
+    }
+
+    /// The full URL, query included, as sent.
+    private var sentURL: String {
+        ResponseHeadersView.buildFullURL(
+            from: snapshot?.url ?? request.url,
+            queryParams: snapshot?.queryParams ?? request.queryParams
+        )
+    }
+
     // MARK: - Params & Headers
 
     private var params: [KeyValuePair] {
@@ -130,9 +159,14 @@ struct HistoryRequestOverviewView: View {
 
     // MARK: - Body
 
+    /// The body as sent; the snapshot leaves out one that went as written.
+    private var sentBody: RequestBody {
+        snapshot?.body ?? request.body
+    }
+
     @ViewBuilder
     private var bodyContent: some View {
-        switch request.body {
+        switch sentBody {
         case .none:
             ReadOnlyKeyValueTable(pairs: [], emptyMessage: "No request body.")
                 .padding(.bottom, 8)
@@ -175,8 +209,19 @@ struct HistoryRequestOverviewView: View {
 
     /// A GraphQL body's variables, shown in their own card; nil when there are none.
     private var graphQLVariables: String? {
-        guard case .graphQL(let graphQL) = request.body, graphQL.hasVariables else { return nil }
+        guard case .graphQL(let graphQL) = sentBody, graphQL.hasVariables else { return nil }
         return graphQL.variables
+    }
+
+    /// A handshake's subprotocols, from the `Sec-WebSocket-Protocol` header it sent.
+    private var subprotocols: [String] {
+        guard let snapshot else { return request.webSocket?.subprotocols ?? [] }
+        guard let header = snapshot.headers.first(where: {
+            $0.enabled && $0.key.caseInsensitiveCompare("Sec-WebSocket-Protocol") == .orderedSame
+        }) else { return [] }
+        return header.value.split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
     }
 
     private static func sentParts(_ parts: [MultipartPart]) -> [MultipartPart] {

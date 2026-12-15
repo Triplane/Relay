@@ -28,9 +28,7 @@ struct NetworkSettingsView: View {
                     .accessibilityIdentifier("settings.network.followRedirects")
 
                 HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Maximum Redirects")
-                    }
+                    Text("Maximum Redirects")
                     Spacer()
                     TextField("", value: $maximumRedirects, format: .number)
                         .textFieldStyle(.roundedBorder)
@@ -45,14 +43,14 @@ struct NetworkSettingsView: View {
 
                 settingToggle(
                     "Follow Original Method",
-                    caption: "Repeat the method and body after a 301 or 302 instead of switching to GET.",
+                    caption: "Keeps the method and body after a 301 or 302 redirect instead of switching to GET.",
                     isOn: $followsOriginalMethod
                 )
                 .disabled(!followsRedirects)
 
                 settingToggle(
                     "Keep Authorization Across Origins",
-                    caption: "Send the Authorization header when a redirect leads to another host, scheme or port.",
+                    caption: "Sends the Authorization header when a redirect leads to another host, scheme or port.",
                     isOn: $keepsAuthorizationAcrossOrigins
                 )
                 .disabled(!followsRedirects)
@@ -61,14 +59,8 @@ struct NetworkSettingsView: View {
             }
 
             Section {
-                settingToggle(
-                    "Verify Certificates",
-                    caption: verifiesCertificates
-                        ? "Requests fail when the server's TLS certificate isn't trusted."
-                        : "Untrusted certificates are accepted.",
-                    isOn: $verifiesCertificates
-                )
-                .accessibilityIdentifier("settings.network.verifyCertificates")
+                Toggle("Verify Certificates", isOn: $verifiesCertificates)
+                    .accessibilityIdentifier("settings.network.verifyCertificates")
             } header: {
                 Text("Certificates")
             }
@@ -136,9 +128,11 @@ struct NetworkSettingsView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Password")
-                        Text(passwordError ?? "Kept in your keychain.")
-                            .font(.caption)
-                            .foregroundStyle(passwordError == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
+                        if let passwordError {
+                            Text(passwordError)
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                        }
                     }
                     Spacer()
                     SecureField("", text: $proxyPassword)
@@ -157,12 +151,7 @@ struct NetworkSettingsView: View {
                 }
 
                 HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Bypass Proxy For")
-                        Text("Separate hosts with commas.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+                    Text("Bypass Proxy For")
                     Spacer()
                     TextField("", text: $proxyBypass, prompt: Text("localhost, *.internal.example.com"), axis: .vertical)
                         .textFieldStyle(.roundedBorder)
@@ -178,9 +167,9 @@ struct NetworkSettingsView: View {
 
     private var modeCaption: String {
         switch proxyMode {
-        case .system: "Uses the proxy in System Settings → Network, including automatic configuration."
-        case .none: "Every request connects directly, even when System Settings sets a proxy."
-        case .custom: "Every request goes through this proxy."
+        case .system: "Uses the proxy set in System Settings."
+        case .none: "Requests connect directly."
+        case .custom: "Requests use the proxy below."
         }
     }
 

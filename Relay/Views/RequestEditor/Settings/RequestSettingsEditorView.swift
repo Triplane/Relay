@@ -93,14 +93,14 @@ struct RequestSettingsEditorView<LeadingCard: View>: View {
                                 title: "Follow Original Method",
                                 field: \.followsOriginalMethod,
                                 resolved: \.followsOriginalMethod,
-                                note: "Repeat the method and body after a 301 or 302 instead of switching to GET",
+                                note: "Keeps the method and body after a 301 or 302 redirect instead of switching to GET.",
                                 identifier: "request-settings-original-method"
                             )
                             toggleField(
                                 title: "Keep Authorization Across Origins",
                                 field: \.keepsAuthorizationAcrossOrigins,
                                 resolved: \.keepsAuthorizationAcrossOrigins,
-                                note: "Send the Authorization header when a redirect leads to another host, scheme or port.",
+                                note: "Sends the Authorization header when a redirect leads to another host, scheme or port.",
                                 identifier: "request-settings-keep-authorization"
                             )
                         }

@@ -113,8 +113,8 @@ nonisolated extension FieldCipher {
     /// Applies `transform` to every value in `entry` that could hold a secret:
     /// - the stored request's auth credential and its `Authorization`/`Cookie`-style headers
     ///   (the rest of it is what the user typed, `{{tokens}}` and all);
-    /// - everything resolved in the sent-request snapshot — URL, every header and every query
-    ///   value — since any of them may carry a substituted variable;
+    /// - everything resolved in the sent-request snapshot — URL, every header, every query
+    ///   value and the body's text — since any of them may carry a substituted variable;
     /// - `Set-Cookie`-style response headers;
     /// - the script report's console output and test and error messages, which often print the
     ///   values scripts handle (a logged token, say);
@@ -157,6 +157,7 @@ nonisolated extension FieldCipher {
                 snapshot.url = transform(snapshot.url)
                 snapshot.headers = transformValues(snapshot.headers) { _ in true }
                 snapshot.queryParams = transformValues(snapshot.queryParams) { _ in true }
+                snapshot.body = snapshot.body?.mapTexts(transform)
                 response.requestSnapshot = snapshot
             }
             response.scriptReport = response.scriptReport?.mapTexts(transform)

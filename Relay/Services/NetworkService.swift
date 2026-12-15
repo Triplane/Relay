@@ -244,7 +244,8 @@ nonisolated final class NetworkService: NSObject, @unchecked Sendable {
                 method: urlRequest.httpMethod ?? request.method.rawValue,
                 url: request.url,
                 headers: requestHeaders(for: urlRequest, cookies: cookies),
-                queryParams: built.queryParams
+                queryParams: built.queryParams,
+                body: request.body
             )
         } catch {
             return .failed(SendFailure(.build, error, requestId: requestId))

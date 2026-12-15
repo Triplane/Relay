@@ -168,12 +168,13 @@ struct HistorySnapshotEncryptionTests {
             method: "GET",
             url: "https://api.example.com/items?key=url-secret",
             headers: [KeyValuePair(key: "X-API-Key", value: "header-secret")],
-            queryParams: [KeyValuePair(key: "key", value: "query-secret")]
+            queryParams: [KeyValuePair(key: "key", value: "query-secret")],
+            body: .json(#"{"token": "body-secret"}"#)
         )
         try await fixture.storage.appendHistory(entry)
 
         let text = try fixture.text(of: "history/\(entry.id.uuidString).json")
-        for secret in ["url-secret", "header-secret", "query-secret"] {
+        for secret in ["url-secret", "header-secret", "query-secret", "body-secret"] {
             #expect(!text.contains(secret))
         }
         #expect(text.contains("X-API-Key"))
@@ -182,6 +183,7 @@ struct HistorySnapshotEncryptionTests {
         #expect(loaded.response?.requestSnapshot?.url == "https://api.example.com/items?key=url-secret")
         #expect(loaded.response?.requestSnapshot?.headers.first?.value == "header-secret")
         #expect(loaded.response?.requestSnapshot?.queryParams.first?.value == "query-secret")
+        #expect(loaded.response?.requestSnapshot?.body == .json(#"{"token": "body-secret"}"#))
     }
 
     @Test func sentAuthorizationIsSealed() async throws {

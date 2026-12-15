@@ -82,6 +82,35 @@ nonisolated enum RequestBody: Codable, Hashable, Sendable {
         }
     }
 
+    /// The same body with every text it sends transformed, for sealing history. Content types,
+    /// part names and file bookmarks stay as they are.
+    func mapTexts(_ transform: (String) -> String) -> RequestBody {
+        switch self {
+        case .none:
+            return .none
+        case .json(let text):
+            return .json(transform(text))
+        case .raw(let text, let contentType):
+            return .raw(transform(text), contentType: contentType)
+        case .formURLEncoded(let pairs):
+            return .formURLEncoded(pairs.map { pair in
+                var pair = pair
+                pair.value = transform(pair.value)
+                return pair
+            })
+        case .multipartFormData(let parts):
+            return .multipartFormData(parts.map { part in
+                var part = part
+                part.value = transform(part.value)
+                return part
+            })
+        case .graphQL(var graphQL):
+            graphQL.query = transform(graphQL.query)
+            graphQL.variables = transform(graphQL.variables)
+            return .graphQL(graphQL)
+        }
+    }
+
     var bodyType: BodyType {
         switch self {
         case .none: .none

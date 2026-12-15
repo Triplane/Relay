@@ -5,6 +5,9 @@ nonisolated struct RequestSnapshot: Codable, Sendable {
     var url: String
     var headers: [KeyValuePair]
     var queryParams: [KeyValuePair]
+    /// The body with its variables resolved. Nil for a body-less handshake, in history when it's
+    /// the same as the entry's request body, and for entries recorded before it was kept.
+    var body: RequestBody? = nil
 }
 
 nonisolated struct HTTPResponseModel: Codable, Identifiable, Sendable {

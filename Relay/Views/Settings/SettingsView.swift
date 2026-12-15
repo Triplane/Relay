@@ -408,12 +408,7 @@ private struct RequestsSettingsView: View {
                 }
 
                 HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Streaming Idle Timeout")
-                        Text("How long an event stream can go without sending anything before it ends.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+                    Text("Streaming Idle Timeout")
                     Spacer()
                     TextField("", value: $streamingTimeout, format: .number)
                         .textFieldStyle(.roundedBorder)
@@ -433,12 +428,7 @@ private struct RequestsSettingsView: View {
 
             Section("Scripts") {
                 HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Script Timeout")
-                        Text("The longest a script phase can run, including timers and requests it sends.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+                    Text("Script Timeout")
                     Spacer()
                     TextField("", value: $scriptTimeout, format: .number)
                         .textFieldStyle(.roundedBorder)
@@ -460,7 +450,7 @@ private struct RequestsSettingsView: View {
                 Toggle("Use Default User Agent", isOn: $usesDefaultUserAgent)
 
                 HStack {
-                    Text("User Agent")
+                    Text("Default User Agent")
                     Spacer()
                     TextField("", text: $defaultUserAgent)
                         .textFieldStyle(.roundedBorder)
@@ -471,12 +461,7 @@ private struct RequestsSettingsView: View {
 
             Section("Drafts") {
                 HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Delete All Drafts")
-                        Text("Permanently removes every draft request.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+                    Text("Delete All Drafts")
                     Spacer()
                     Button("Delete…", role: .destructive) {
                         isConfirmingDeleteDrafts = true
@@ -513,12 +498,7 @@ private struct HistorySettingsView: View {
                     }
 
                 HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Clear All History")
-                        Text("Permanently removes every history entry.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+                    Text("Clear All History")
                     Spacer()
                     Button("Clear…", role: .destructive) {
                         isConfirmingClearHistory = true
