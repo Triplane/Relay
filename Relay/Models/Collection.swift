@@ -97,6 +97,10 @@ nonisolated struct Collection: Identifiable, Hashable, Sendable {
     /// Request settings for every request in the collection, unless a folder or the request sets its own.
     var settings: RequestSettings
 
+    /// The OpenAPI spec the collection follows, once it's been imported or updated from one
+    /// (`SpecSource`). Nil for any other collection.
+    var source: SpecSource?
+
     init(
         id: UUID = UUID(),
         name: String = "New Collection",
@@ -106,7 +110,8 @@ nonisolated struct Collection: Identifiable, Hashable, Sendable {
         variables: [KeyValuePair] = [],
         auth: AuthPolicy = .inherit,
         scripts: ScriptSet = ScriptSet(),
-        settings: RequestSettings = RequestSettings()
+        settings: RequestSettings = RequestSettings(),
+        source: SpecSource? = nil
     ) {
         self.id = id
         self.name = name
@@ -117,5 +122,6 @@ nonisolated struct Collection: Identifiable, Hashable, Sendable {
         self.auth = auth
         self.scripts = scripts
         self.settings = settings
+        self.source = source
     }
 }

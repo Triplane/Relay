@@ -6,9 +6,30 @@ enum BottomBarMetrics {
     static let height: CGFloat = 40
 }
 
+/// How tall a `CollapsibleBottomPanel`'s panel is, not counting its status bar.
+nonisolated enum BottomPanelLayout {
+    static let minimumPanelHeight: CGFloat = 72
+    static let minimumPrimaryHeight: CGFloat = 160
+
+    /// `height`, or without one what makes the panel and its status bar half the container, less
+    /// `resizeTranslation` (a drag down shrinks the panel), within what the container has room for.
+    static func panelHeight(
+        _ height: CGFloat?,
+        resizeTranslation: CGFloat = 0,
+        containerHeight: CGFloat,
+        statusBarHeight: CGFloat
+    ) -> CGFloat {
+        let proposedHeight = (height ?? containerHeight / 2 - statusBarHeight) - resizeTranslation
+        let maximumHeight = max(0, containerHeight - statusBarHeight - minimumPrimaryHeight)
+        let minimumHeight = min(minimumPanelHeight, maximumHeight)
+        return min(max(proposedHeight, minimumHeight), maximumHeight)
+    }
+}
+
 struct CollapsibleBottomPanel<PrimaryContent: View, StatusContent: View, PanelContent: View>: View {
     @Binding private var isExpanded: Bool
-    @Binding private var panelHeight: CGFloat
+    /// Nil until the user resizes the panel, which is half the container until then.
+    @Binding private var panelHeight: CGFloat?
 
     private let primaryContent: PrimaryContent
     private let statusContent: StatusContent
@@ -18,12 +39,10 @@ struct CollapsibleBottomPanel<PrimaryContent: View, StatusContent: View, PanelCo
     @Environment(\.theme) private var theme
 
     private let statusBarHeight = BottomBarMetrics.height
-    private let minimumPanelHeight: CGFloat = 72
-    private let minimumPrimaryHeight: CGFloat = 160
 
     init(
         isExpanded: Binding<Bool>,
-        panelHeight: Binding<CGFloat>,
+        panelHeight: Binding<CGFloat?>,
         @ViewBuilder primaryContent: () -> PrimaryContent,
         @ViewBuilder statusContent: () -> StatusContent,
         @ViewBuilder panelContent: () -> PanelContent
@@ -37,9 +56,11 @@ struct CollapsibleBottomPanel<PrimaryContent: View, StatusContent: View, PanelCo
 
     var body: some View {
         GeometryReader { geometry in
-            let resolvedPanelHeight = resolvedPanelHeight(
-                proposedHeight: panelHeight - resizeTranslation,
-                containerHeight: geometry.size.height
+            let resolvedPanelHeight = BottomPanelLayout.panelHeight(
+                panelHeight,
+                resizeTranslation: resizeTranslation,
+                containerHeight: geometry.size.height,
+                statusBarHeight: statusBarHeight
             )
 
             VStack(spacing: 0) {
@@ -115,22 +136,14 @@ struct CollapsibleBottomPanel<PrimaryContent: View, StatusContent: View, PanelCo
                 state = value.translation.height
             }
             .onEnded { value in
-                panelHeight = resolvedPanelHeight(
-                    proposedHeight: panelHeight - value.translation.height,
-                    containerHeight: containerHeight
+                // A click on the bar isn't a resize.
+                guard value.translation.height != 0 else { return }
+                panelHeight = BottomPanelLayout.panelHeight(
+                    panelHeight,
+                    resizeTranslation: value.translation.height,
+                    containerHeight: containerHeight,
+                    statusBarHeight: statusBarHeight
                 )
             }
-    }
-
-    private func resolvedPanelHeight(
-        proposedHeight: CGFloat,
-        containerHeight: CGFloat
-    ) -> CGFloat {
-        let maximumHeight = max(
-            0,
-            containerHeight - statusBarHeight - minimumPrimaryHeight
-        )
-        let minimumHeight = min(minimumPanelHeight, maximumHeight)
-        return min(max(proposedHeight, minimumHeight), maximumHeight)
     }
 }

@@ -20,6 +20,10 @@
   "method" : "GET",
   "name" : "List Users",
   "order" : 0,
+  "origin" : {
+    "digest" : "v1:49aea55f66b338b1a834fbf9afee9898",
+    "operation" : "GET /users"
+  },
   "queryParams" : [
     {
       "key" : "page",

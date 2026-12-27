@@ -1,5 +1,11 @@
 import SwiftUI
 
+/// When a window's background spec checks run again: its workspace changed, or the load finished.
+private struct SpecCheckTrigger: Hashable {
+    var workspaceId: UUID?
+    var hasLoaded: Bool
+}
+
 struct ContentView: View {
     @Environment(AppState.self) private var appState
     @Environment(MCPServerController.self) private var mcpServer
@@ -61,6 +67,22 @@ struct ContentView: View {
                         .environment(windowState)
                         .systemTheme()
                 }
+                .sheet(item: $windowState.specUpdateSummary) { update in
+                    OpenAPISyncSummaryView(update: update)
+                        .environment(windowState)
+                        .systemTheme()
+                }
+                // Linked spec URLs are checked when a window first shows a workspace and when Relay
+                // becomes active; nothing is applied (`AppState+OpenAPISync`).
+                .task(id: SpecCheckTrigger(workspaceId: windowState.workspaceId, hasLoaded: appState.hasLoadedFromDisk)) {
+                    guard appState.hasLoadedFromDisk else { return }
+                    appState.checkLinkedSpecsInBackground(in: windowState.workspaceId)
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                    guard appState.hasLoadedFromDisk else { return }
+                    appState.checkLinkedSpecsInBackground(in: windowState.workspaceId)
+                    appState.checkLinkedSpecFiles()
+                }
                 .alert(
                     "Couldn't Import File",
                     isPresented: Binding(
@@ -87,6 +109,7 @@ struct ContentView: View {
                 }
                 .overlay(alignment: .bottom) {
                     AppNoticeView()
+                        .environment(windowState)
                 }
                 .background {
                     OnboardingSheetPresenter(

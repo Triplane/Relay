@@ -112,6 +112,20 @@ nonisolated enum ConversionWarning: Hashable, Sendable {
     case implicitOrPasswordFlowAsBearer(variable: String)
     /// OpenID Connect, imported as OAuth 2 without endpoints; `discovery` is where to find them.
     case openIDConnectWithoutEndpoints(discovery: String)
+    /// The spec's URL has a user name, password or secret-looking query parameter, so the
+    /// collection isn't linked to it (`SpecURLPolicy`).
+    case specURLHoldsCredentials
+
+    // MARK: OpenAPI updates (`OpenAPISync`)
+
+    /// The spec's server URL differs from the collection's `baseUrl`, which an update leaves alone.
+    case changedServerURL(String)
+    /// The spec's root security differs from what the collection was imported with; the
+    /// collection's auth was left alone.
+    case changedRootSecurity
+    /// Operations whose normalized path appears more than once in the spec; their new requests got
+    /// random ids.
+    case duplicateOperations([String])
 
     // MARK: cURL imports
 
@@ -161,6 +175,8 @@ nonisolated enum ConversionWarning: Hashable, Sendable {
     case droppedOAuth2TokenParameterNames
     case oauth2IDTokenSentAsAccessToken
     case droppedOAuth2AutoFetch
+    /// Requests' `origin` and the collection's `source`, which only Relay reads.
+    case droppedSpecLinks
 
     /// The warning in English, as the import and export sheets and MCP show it.
     var message: String {
@@ -298,6 +314,16 @@ nonisolated enum ConversionWarning: Hashable, Sendable {
             "OAuth 2 implicit and password flows were imported as bearer tokens. Put an access token in the {{\(variable)}} variable."
         case .openIDConnectWithoutEndpoints(let discovery):
             "OpenID Connect was imported as OAuth 2.0 without endpoints. Fill in the authorization and token URLs from \(discovery)."
+        case .specURLHoldsCredentials:
+            "The spec's URL holds credentials, so the collection won't update from it."
+
+        // OpenAPI updates
+        case .changedServerURL(let url):
+            "The spec's server is now \(url). The collection's baseUrl wasn't changed."
+        case .changedRootSecurity:
+            "The spec's security scheme changed. The collection's auth wasn't changed."
+        case .duplicateOperations(let operations):
+            "\(ListText.listed(operations)) \(operations.count == 1 ? "appears" : "appear") more than once in the spec."
 
         // cURL imports
         case .shellVariables:
@@ -372,6 +398,8 @@ nonisolated enum ConversionWarning: Hashable, Sendable {
             "OAuth 2.0 auth set to send the ID token will send the access token in Postman."
         case .droppedOAuth2AutoFetch:
             "OAuth 2.0 automatic fetch and refresh settings were left out."
+        case .droppedSpecLinks:
+            "Links to the OpenAPI spec the requests came from were left out."
         }
     }
 

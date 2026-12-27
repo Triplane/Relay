@@ -224,10 +224,7 @@ private struct InsetTextFieldRepresentable: NSViewRepresentable {
     func updateNSView(_ textField: NSTextField, context: Context) {
         context.coordinator.parent = self
 
-        if textField.stringValue != text {
-            textField.stringValue = text
-        }
-        textField.placeholderString = placeholder
+        InsetTextFieldSupport.update(textField, value: text, placeholder: placeholder)
         textField.setAccessibilityLabel(title)
         (textField as? InsetNSTextField)?.revealsOnHover = masking == .revealOnHover
         textField.target = onSubmit == nil ? nil : context.coordinator
@@ -918,6 +915,24 @@ enum InsetTextFieldSupport {
         let inset = NSSize(width: 0, height: max(top, 0))
         if editor.textContainerInset != inset {
             editor.textContainerInset = inset
+        }
+    }
+
+    /// Sets a field's value and placeholder, each only when it changed. Changing either while the
+    /// field is being edited has AppKit set its field editor up again with no inset, which put the
+    /// line at the top of the box, so the inset that centres it is put back.
+    static func update(_ textField: NSTextField, value: String? = nil, placeholder: String?) {
+        var changed = false
+        if let value, textField.stringValue != value {
+            textField.stringValue = value
+            changed = true
+        }
+        if textField.placeholderString != placeholder {
+            textField.placeholderString = placeholder
+            changed = true
+        }
+        if changed {
+            relayoutEditor(in: textField)
         }
     }
 

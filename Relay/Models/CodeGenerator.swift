@@ -156,4 +156,10 @@ private nonisolated extension CodeGenerator.Kind {
 nonisolated struct CodeGenerationResult: Hashable, Sendable {
     var code: String
     var logs: [String]
+
+    /// The code as it's shown and copied, below a comment line for each log.
+    var text: String {
+        guard !logs.isEmpty else { return code }
+        return logs.map { "// \($0)" }.joined(separator: "\n") + "\n\n" + code
+    }
 }

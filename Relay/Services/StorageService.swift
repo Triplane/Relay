@@ -286,6 +286,10 @@ actor StorageService {
         /// The workspaces kept in folders outside Relay, by workspace id string. A workspace without
         /// one is Relay-stored.
         var workspaceFolders: [String: WorkspaceFolderRecord]?
+        /// The spec URLs this Mac fetched, by collection id string (`AppState.specURLChecks`).
+        var specURLChecks: [String: SpecURLCheck]?
+        /// Access to linked spec files, by collection id string (`AppState.specFileRecords`).
+        var specFiles: [String: SpecFileRecord]?
     }
 
     func saveAppState(_ state: PersistedAppState) throws {

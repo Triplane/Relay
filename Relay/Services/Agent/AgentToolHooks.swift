@@ -48,6 +48,27 @@ nonisolated extension AgentToolApproval {
         }
     )
 
+    /// An import downloads from a URL; an update from a spec can give requests credential rows
+    /// from its security schemes (checked against a dry run of the update, for spec text; a URL is
+    /// asked about anyway).
+    static let importCollection = AgentToolApproval(
+        findings: { executor, arguments in
+            AgentToolPolicy.Findings(changesCredentials: executor.specUpdateAddsCredentials(arguments) != nil)
+        },
+        gate: { arguments, findings in
+            if arguments["url"]?.stringValue != nil { return .importFromURL }
+            return findings.changesCredentials ? .changeCredentials : nil
+        },
+        prompt: { executor, gate, arguments, _ in
+            if gate == .importFromURL {
+                let url = arguments["url"]?.stringValue ?? ""
+                let title = arguments["collectionId"] == nil ? "Import from URL" : "Update from URL"
+                return AgentToolExecutor.Prompt(gate: gate, title: title, target: url, origin: AgentToolPolicy.origin(of: url), notes: [], fingerprint: url)
+            }
+            return executor.specUpdateCredentialsPrompt(arguments: arguments)
+        }
+    )
+
     /// A generator can overwrite another, with no undo.
     static let createGenerator = AgentToolApproval(
         preflight: { host, arguments in try await host.checkGenerator(MCPArguments(arguments)) },

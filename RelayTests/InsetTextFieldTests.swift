@@ -67,6 +67,30 @@ struct InsetTextFieldTests {
         }
     }
 
+    /// Changing the placeholder or the value mid-edit has AppKit set the field editor up again,
+    /// which once left the line (and an empty field's placeholder) at the top of the box, as when
+    /// an import's preview named the workspace while its name field was focused.
+    @Test(arguments: [false, true])
+    func changingThePlaceholderOrValueWhileEditingKeepsTheLineCentred(changesValue: Bool) throws {
+        let (textField, window) = field(size: NSSize(width: 240, height: 36))
+        textField.stringValue = ""
+        textField.placeholderString = "Imported API"
+        window.makeFirstResponder(textField)
+        let editor = try #require(textField.currentEditor() as? NSTextView)
+        func lineOffset() -> CGFloat {
+            let line = NSRect(x: 0, y: editor.textContainerOrigin.y, width: 10, height: InsetTextFieldSupport.textHeight)
+            let text = InsetTextFieldSupport.textRect(in: textField.bounds, controlView: textField)
+            return textField.convert(line, from: editor).midY - text.midY
+        }
+        #expect(abs(lineOffset()) < 0.5)
+
+        InsetTextFieldSupport.update(textField, value: changesValue ? "Pets" : nil, placeholder: "Uplink Pets")
+        window.displayIfNeeded()
+        #expect(textField.placeholderString == "Uplink Pets")
+        #expect(textField.currentEditor() === editor)
+        #expect(abs(lineOffset()) < 0.5)
+    }
+
     /// An unfocused field's tooltip hit-tests a layout of its own, which has to land where the
     /// cell draws the text rather than at the top of the box.
     @Test(arguments: [36.0, 24.0] as [CGFloat])

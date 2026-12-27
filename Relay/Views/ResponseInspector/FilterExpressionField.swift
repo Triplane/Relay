@@ -37,10 +37,7 @@ struct FilterExpressionField: NSViewRepresentable {
             context.coordinator.dismissSuggestions()
         }
         context.coordinator.parent = self
-        if textField.stringValue != text {
-            textField.stringValue = text
-        }
-        textField.placeholderString = prompt
+        InsetTextFieldSupport.update(textField, value: text, placeholder: prompt)
         textField.setAccessibilityLabel(label)
         InsetTextFieldSupport.requestFocus(focusRequest, in: textField, then: onFocusRequestFulfilled)
     }

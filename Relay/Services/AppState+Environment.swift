@@ -26,6 +26,12 @@ extension AppState {
         var proxyRoute: ((_ usesProxy: Bool) -> ProxyRoute)?
         /// Where Settings → Network's proxy password is kept.
         var proxyPasswords: ProxyPasswordStoring = KeychainProxyPasswordStore()
+        /// Downloads a linked spec, conditionally when given validators; tests answer for the network.
+        var specFetcher: SpecFetching = { url, etag, lastModified in
+            try await ImportLoader.fetchSpec(url, etag: etag, lastModified: lastModified)
+        }
+        /// The clock background spec checks are spaced by.
+        var now: @Sendable () -> Date = { Date() }
 
         static var live: Environment { Environment() }
 

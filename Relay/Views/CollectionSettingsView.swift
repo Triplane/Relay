@@ -147,7 +147,7 @@ struct CollectionSettingsView: View {
                     scriptsEditor(for: selection.scriptOwner, isEditable: !isReadOnly)
                         .id(selection)
                 case .settings:
-                    settingsEditor(for: selection.settingsOwner, isEditable: !isReadOnly)
+                    settingsEditor(for: selection.settingsOwner, isEditable: !isReadOnly, specCollectionId: specCollectionId(for: selection))
                         .id(selection)
                 }
             }
@@ -201,7 +201,13 @@ struct CollectionSettingsView: View {
         )
     }
 
-    private func settingsEditor(for owner: Level, isEditable: Bool) -> some View {
+    /// The collection whose Spec card shows above its settings: one with imported requests.
+    private func specCollectionId(for selection: CollectionSettingsTarget) -> UUID? {
+        guard case .collection(let id) = selection, appState.hasImportedRequests(id) else { return nil }
+        return id
+    }
+
+    private func settingsEditor(for owner: Level, isEditable: Bool, specCollectionId: UUID?) -> some View {
         RequestSettingsEditorView(
             settings: Binding(
                 get: { appState.requestSettings(of: owner) ?? RequestSettings() },
@@ -218,6 +224,12 @@ struct CollectionSettingsView: View {
                     workspaceManagerNavigation.show(.workspaceSettings(id))
                     openWindow(id: "workspace-manager")
                 case .request, .globals: break
+                }
+            },
+            leadingCard: {
+                if let specCollectionId {
+                    CollectionSpecCard(collectionId: specCollectionId, isEditable: isEditable)
+                        .environment(\.undoRegistrar, undoRegistrar)
                 }
             }
         )

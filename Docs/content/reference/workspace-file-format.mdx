@@ -68,7 +68,7 @@ The files hold nothing that's specific to your Mac or that would change without 
 - **Secrets:** A secret variable is written with its `key` and `"secret": true`, and without its value. Auth credentials such as tokens and passwords are written empty, unless the whole value is variable references such as `{{token}}` or `{{user}}:{{password}}`. Client certificates aren't written at all. Relay keeps these values in its own storage on your Mac.
 - **Row ids:** Header, parameter and variable rows have no ids in the files.
 - **Request bookkeeping:** Requests don't record their workspace or when they were created and changed.
-- **Local state:** The active environment, drafts, history, cookies and OAuth 2.0 tokens live in Relay's own storage, not in the folder.
+- **Local state:** The active environment, drafts, history, cookies, OAuth 2.0 tokens, and the spec URLs and files this Mac checks for updates live in Relay's own storage, not in the folder.
 
 For more about secrets, see [Keeping secrets on your Mac](../variables/keeping-secrets-on-your-mac).
 
@@ -161,6 +161,8 @@ Each row of `variables`, and of a request's `headers` and `queryParams`, has the
 
 `collection.json` and `folder.json` have `id`, `order`, `name`, and when they're set, `variables`, `auth`, `scripts` and `settings`. A `collection.json` can also have `colorName` and `iconName`, the color and icon the sidebar shows for the collection.
 
+A collection imported from an OpenAPI spec has `source`, describing the spec it was last updated from: `digest`, the spec's SHA-256 in hex, and `url` or `path` when the collection follows a URL or a file. `path` is relative to the workspace's folder. For more, see [Importing OpenAPI specs](../import-export/importing-openapi-specs).
+
 ```json
 {
   "auth" : {
@@ -192,6 +194,7 @@ A request's file has these keys:
     scripts: { type: 'object', description: 'preRequest and postResponse scripts, and enabled: false when they’re turned off.' },
     settings: { type: 'object', description: 'The request settings the request sets. See Settings.' },
     connection: { type: 'object', description: 'For a WebSocket request, {"webSocket": {…}} with its subprotocols, messages, selectedMessageId, pingInterval and maximumMessageSize.' },
+    origin: { type: 'object', description: 'For a request imported from an OpenAPI spec, its operation (the method and path, with path parameters written as {}) and the digest of the fields the spec set, which tells Relay whether you edited it.' },
   }}
 />
 

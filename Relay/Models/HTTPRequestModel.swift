@@ -20,6 +20,9 @@ nonisolated struct HTTPRequestModel: Codable, Identifiable, Hashable, Sendable {
     /// Set for a connection, such as a WebSocket; nil for an HTTP request. A connection is always a
     /// GET without a body (`enforceConnectionShape()`), as its handshake is.
     var connection: ConnectionConfig?
+    /// The OpenAPI operation it was imported from and what the import made, for updating it from a
+    /// newer spec (`ImportOrigin`). Nil for requests made by hand or by other importers. Copies drop it.
+    var origin: ImportOrigin?
     /// The workspace whose variables, environment, auth and cookies the request uses. A draft may
     /// name no existing workspace (`unassignedWorkspaceId`, or a deleted one's id): it then uses
     /// the workspace of the window showing it, and joins it when edited or sent.
@@ -41,6 +44,7 @@ nonisolated struct HTTPRequestModel: Codable, Identifiable, Hashable, Sendable {
         scripts: ScriptSet = ScriptSet(),
         settings: RequestSettings = RequestSettings(),
         connection: ConnectionConfig? = nil,
+        origin: ImportOrigin? = nil,
         workspaceId: UUID,
         createdAt: Date = Date(),
         updatedAt: Date = Date()
@@ -58,6 +62,7 @@ nonisolated struct HTTPRequestModel: Codable, Identifiable, Hashable, Sendable {
         self.scripts = scripts
         self.settings = settings
         self.connection = connection
+        self.origin = origin
         self.workspaceId = workspaceId
         self.createdAt = createdAt
         self.updatedAt = updatedAt
@@ -65,7 +70,7 @@ nonisolated struct HTTPRequestModel: Codable, Identifiable, Hashable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, method, url, headers, queryParams, body, inactiveBodies, auth, documentation, scripts, settings, connection, workspaceId, createdAt, updatedAt
+        case id, name, method, url, headers, queryParams, body, inactiveBodies, auth, documentation, scripts, settings, connection, origin, workspaceId, createdAt, updatedAt
     }
 
     init(from decoder: Decoder) throws {
@@ -85,6 +90,9 @@ nonisolated struct HTTPRequestModel: Codable, Identifiable, Hashable, Sendable {
         self.scripts = try container.decodeIfPresent(ScriptSet.self, forKey: .scripts) ?? ScriptSet()
         self.settings = try container.decodeIfPresent(RequestSettings.self, forKey: .settings) ?? RequestSettings()
         self.connection = try container.decodeIfPresent(ConnectionConfig.self, forKey: .connection)
+        // Only what an update compares against: an origin this build can't read makes the request
+        // count as made by hand rather than failing it.
+        self.origin = try? container.decodeIfPresent(ImportOrigin.self, forKey: .origin)
         if decoder.isWorkspaceDocument {
             // A workspace folder's file: the folder it's in decides the workspace, and
             // timestamps aren't kept (`WorkspaceDocuments`).
@@ -100,7 +108,7 @@ nonisolated struct HTTPRequestModel: Codable, Identifiable, Hashable, Sendable {
     }
 
     /// Inactive bodies, documentation, scripts and settings are left out while empty, inherited
-    /// auth always, and the connection while nil. In a workspace folder's document
+    /// auth always, and the connection and origin while nil. In a workspace folder's document
     /// (`isWorkspaceDocument`) the workspace id and timestamps are left out too.
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
@@ -125,6 +133,7 @@ nonisolated struct HTTPRequestModel: Codable, Identifiable, Hashable, Sendable {
             try container.encode(settings, forKey: .settings)
         }
         try container.encodeIfPresent(connection, forKey: .connection)
+        try container.encodeIfPresent(origin, forKey: .origin)
         guard !encoder.isWorkspaceDocument else { return }
         try container.encode(workspaceId, forKey: .workspaceId)
         try container.encode(createdAt, forKey: .createdAt)

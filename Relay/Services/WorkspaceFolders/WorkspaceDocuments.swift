@@ -163,7 +163,8 @@ nonisolated enum WorkspaceDocuments {
                     variables: WorkspaceSecrets.strippingVariables(collection.variables, owner: .collection(collection.id), into: &secrets),
                     auth: WorkspaceSecrets.strippingAuth(collection.auth, owner: .collection(collection.id), into: &secrets),
                     scripts: collection.scripts,
-                    settings: collection.settings
+                    settings: collection.settings,
+                    source: collection.source
                 )
                 files[WorkspaceFileLayout.join(directory, WorkspaceFileLayout.collectionFile)] = try encode(document, with: encoder)
                 records[collection.id] = .init(component: component, name: collection.name, order: collectionOrders[index])
@@ -430,7 +431,8 @@ nonisolated enum WorkspaceDocuments {
                 variables: WorkspaceSecrets.fillingVariables(document.variables, owner: .collection(document.id), from: secrets),
                 auth: WorkspaceSecrets.fillingAuth(document.auth, owner: .collection(document.id), from: secrets),
                 scripts: document.scripts,
-                settings: document.settings
+                settings: document.settings,
+                source: document.source
             )
         }
 

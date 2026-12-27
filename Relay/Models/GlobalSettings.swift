@@ -190,6 +190,17 @@ nonisolated enum CodeGeneratorPreferences {
     static let resolvesVariablesKey = "previewResolvesVariables"
     /// Whether generated code carries auth credentials or `ExportRequest.Auth.redactedValue`.
     static let revealsCredentialsKey = "previewRevealsCredentials"
+
+    /// Reveal Variables, on until turned off.
+    static func resolvesVariables(in defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: resolvesVariablesKey) as? Bool ?? true
+    }
+
+    /// Reveal Credentials, on until turned off.
+    static func revealsCredentials(in defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: revealsCredentialsKey) as? Bool ?? true
+    }
+
     static let defaultGeneratorId = "raw"
     static let defaultWebSocketGeneratorId = "ws-raw"
 

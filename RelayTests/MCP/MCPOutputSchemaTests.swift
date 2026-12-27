@@ -66,6 +66,8 @@ struct MCPOutputSchemaTests {
         let environmentId = try #require(fixture.appState.createEnvironment(in: fixture.workspace.id, name: "Staging", variables: [KeyValuePair(key: "token", secret: true, isValueMissing: true)]))
         fixture.appState.setActiveEnvironment(environmentId, in: fixture.workspace.id)
         let generatorId = try #require(fixture.appState.codeGenerators.generators(for: .http).first?.id)
+        let petsPlan = ImportPlan.existingWorkspace(try SpecFixtures.spec(SpecFixtures.v1), workspace: fixture.workspace)
+        let petsId = try #require(fixture.appState.importCollection(petsPlan.collection, requests: petsPlan.requests, into: fixture.workspace.id, actionName: "Import"))
 
         let calls: [(String, [String: JSONValue])] = [
             ("list_requests", [:]),
@@ -74,6 +76,7 @@ struct MCPOutputSchemaTests {
             ("add_draft_from_curl", ["command": "curl -X POST https://example.com -d '{}'"]),
             ("import_openapi", ["spec": "openapi: 3.0.0\ninfo: { title: Widgets, version: '1' }\npaths:\n  /w:\n    get: { summary: List }\n"]),
             ("import_collection", ["content": #"{"name":"Env","values":[{"key":"a","value":"1","type":"secret","enabled":true}],"_postman_variable_scope":"environment"}"#, "workspaceId": workspaceId]),
+            ("import_collection", ["content": .string(SpecFixtures.v2), "collectionId": .string(petsId.uuidString)]),
             ("export_collection", ["collectionId": collectionId, "format": "postman"]),
             ("list_generators", [:]),
             ("get_generator", ["id": .string(generatorId)]),

@@ -17,6 +17,8 @@ struct AppNotice: Identifiable, Equatable {
     /// Stays, with a close button, until dismissed, replaced or resolved (a save failure clears
     /// once a save succeeds), rather than fading out.
     var isPersistent = false
+    /// An automatic spec update that kept requests: the notice offers to open its summary.
+    var specUpdate: SpecUpdate?
 
     static func failure(_ message: String, persistent: Bool = false) -> AppNotice {
         AppNotice(message: message, kind: .failure, systemImage: "exclamationmark.triangle.fill", isPersistent: persistent)
@@ -227,6 +229,8 @@ extension AppState {
         install(load, for: id, name: workspace(withId: id)?.name ?? "")
 
         windows.forEach { $0.workspaceDidReload(id) }
+        // A teammate may have linked, moved or detached a spec file.
+        restartSpecFileWatching()
         if clearingUndo {
             UndoRegistrar.removeSteps(touching: id)
         }

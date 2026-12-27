@@ -34,6 +34,10 @@ extension MCPToolHost {
             throw MCPToolInputError("Give exactly one of “\(textKey)” or “url”.")
         }
 
+        if let collectionId = try arguments.uuid("collectionId") {
+            return try await updateCollection(collectionId, from: source, arguments: arguments, expecting: expecting)
+        }
+
         let workspaceId = try arguments.uuid("workspaceId") ?? context.scopedWorkspaceId
         let requestedDestination = context.scopedWorkspaceId == nil ? try arguments.optionalString("destination") : "existingWorkspace"
         let destination = requestedDestination ?? (workspaceId == nil ? "newWorkspace" : "existingWorkspace")
@@ -134,6 +138,81 @@ extension MCPToolHost {
         ])
     }
 
+    /// Updates a collection imported from an OpenAPI spec from a newer version of it
+    /// (`AppState.updateCollection`), as one undo step. A spec from a URL links the collection to
+    /// it, as the import sheet does, but this Mac's background checks don't start until the user
+    /// fetches it in Relay.
+    private func updateCollection(_ collectionId: UUID, from source: ImportSource, arguments: MCPArguments, expecting: ImportFormat?) async throws -> MCPToolResult {
+        if let destination = try arguments.optionalString("destination"), destination != "existingWorkspace" {
+            throw MCPToolInputError("“destination” doesn't apply when updating a collection.")
+        }
+        if expecting != nil, expecting != .openAPI {
+            throw MCPToolInputError("Only an OpenAPI spec can update a collection.")
+        }
+        let (collection, workspaceId) = try self.collection(withId: collectionId)
+        if let named = try arguments.uuid("workspaceId"), named != workspaceId {
+            throw MCPToolInputError("Collection \(collectionId.uuidString) isn't in workspace \(named.uuidString).")
+        }
+        try requireWritable(workspaceId)
+        guard appState.hasImportedRequests(collectionId) else {
+            throw MCPToolInputError("“\(collection.name)” has no requests imported from an OpenAPI spec, so it can't be updated from one.")
+        }
+
+        let spec = try await loadSpec(source)
+        var link: OpenAPISync.SpecLink?
+        if case .remote = source, let url = SpecURLPolicy.link(for: spec.sourceURL) {
+            link = .url(url)
+        }
+        guard let report = appState.updateCollection(collectionId, from: spec, link: link, undoWith: context.undo) else {
+            throw MCPToolInputError("The collection could not be updated.")
+        }
+        func items(_ list: [OpenAPISyncReport.Item]) -> JSONValue {
+            .array(list.map { item in
+                .object([
+                    "requestId": .string(item.id.uuidString),
+                    "name": .string(item.name),
+                    "method": .string(item.method.rawValue),
+                    "operation": .string(item.operation)
+                ])
+            })
+        }
+        let workspaceName = appState.workspace(withId: workspaceId)?.name ?? ""
+        let collectionName = appState.collectionPlacement(collectionId)?.collection.name ?? collection.name
+        return .success([
+            "format": .string(spec.format.rawValue),
+            "kind": "update",
+            "formatVersion": .string(spec.formatVersion),
+            "workspaceId": .string(workspaceId.uuidString),
+            "workspaceName": .string(workspaceName),
+            "collectionId": .string(collectionId.uuidString),
+            "collectionName": .string(collectionName),
+            "upToDate": .bool(report.wasUpToDate),
+            "summary": .string(report.summary),
+            "added": items(report.added),
+            "updated": items(report.updated),
+            "deleted": items(report.deleted),
+            "keptEdited": items(report.keptEdited),
+            "keptRemoved": items(report.keptRemoved),
+            "variablesAdded": .array(report.variablesAdded.map { .string($0) }),
+            "specUrl": appState.collectionPlacement(collectionId)?.collection.source?.url.map { .string($0) } ?? .null,
+            "warnings": .array((spec.warnings.map(\.message) + report.warnings.map(\.message)).map { .string($0) })
+        ])
+    }
+
+    /// Downloads or parses an OpenAPI spec for an update.
+    func loadSpec(_ source: ImportSource) async throws -> ImportResult {
+        do {
+            switch try await ImportLoader.importDocument(source, expecting: .openAPI) {
+            case .collection(let result) where result.specDigest != nil:
+                return result
+            default:
+                throw MCPToolInputError("Only an OpenAPI spec can update a collection.")
+            }
+        } catch let error as ImportError {
+            throw MCPToolInputError(error.localizedDescription)
+        }
+    }
+
     /// Adds an imported Postman environment to a workspace (the only one when none is named).
     private func importEnvironment(_ environmentImport: EnvironmentImport, into workspaceId: UUID?, name: String?) throws -> MCPToolResult {
         let workspace = try requireWorkspace(workspaceId)
@@ -172,8 +251,9 @@ nonisolated extension MCPToolCatalog {
             url for specs over a few megabytes. By default a new workspace is created, holding the \
             collection, a baseUrl variable, empty credential variables and the spec's auth. With \
             destination existingWorkspace, the collection is added to workspaceId and the variables \
-            and auth go on the collection, where they apply to its requests only. Returns ids, counts \
-            and warnings.
+            and auth go on the collection, where they apply to its requests only. With collectionId, \
+            the spec updates that collection instead (see collectionId). Returns ids, counts and \
+            warnings.
             """,
             input: objectSchema([
                 "spec": ["type": "string", "description": "The spec's JSON or YAML text. Give this or url."],
@@ -184,6 +264,7 @@ nonisolated extension MCPToolCatalog {
                     "description": "Where to import. Defaults to existingWorkspace when workspaceId is given, otherwise newWorkspace."
                 ],
                 "workspaceId": uuidProperty(Self.importWorkspaceDescription),
+                "collectionId": uuidProperty(Self.updateCollectionDescription),
                 "name": ["type": "string", "description": "Name for the new workspace and collection. Defaults to the spec's title."]
             ]),
             output: MCPToolOutputSchemas.importOpenAPI,
@@ -211,8 +292,9 @@ nonisolated extension MCPToolCatalog {
             its variables and auth go on the collection. An environment is always added to \
             workspaceId, and becomes active if it is the workspace's first; Postman secret \
             variables stay secret (secretVariables): their values are kept on this Mac, never in a \
-            workspace's folder. A read-only workspace can't be imported into. The result's kind is \
-            collection or environment. Returns ids, counts and warnings.
+            workspace's folder. A read-only workspace can't be imported into. With collectionId, an \
+            OpenAPI spec updates that collection instead (see collectionId). The result's kind is \
+            collection, environment or update. Returns ids, counts and warnings.
             """,
             input: objectSchema([
                 "content": ["type": "string", "description": "The spec's or collection's JSON or YAML text. Give this or url."],
@@ -228,6 +310,7 @@ nonisolated extension MCPToolCatalog {
                     "description": "Where to import. Defaults to existingWorkspace when workspaceId is given, otherwise newWorkspace."
                 ],
                 "workspaceId": uuidProperty(Self.importWorkspaceDescription + " Also where an environment goes."),
+                "collectionId": uuidProperty(Self.updateCollectionDescription),
                 "name": ["type": "string", "description": "Name for the new workspace and collection, or for an imported environment. Defaults to the document's title."]
             ]),
             output: MCPToolOutputSchemas.importCollection,
@@ -247,18 +330,30 @@ nonisolated extension MCPToolCatalog {
                 imported in Relay itself. File fields and auth types Relay lacks are left out with \
                 warnings. An environment becomes active if it is the workspace's first; Postman secret \
                 variables stay secret (secretVariables): their values are kept on this Mac. A read-only \
-                workspace can't be imported into. The result's kind is collection or environment. Returns \
-                ids, counts and warnings.
+                workspace can't be imported into. With collectionId, an OpenAPI spec updates that \
+                collection instead (see collectionId). The result's kind is collection, environment or \
+                update. Returns ids, counts and warnings.
                 """,
                 propertyDescriptions: [
                     "name": "Name for the new collection or environment. Defaults to the document's title."
                 ],
                 presentation: .init(.write, "Import", chip: .argument(["name", "url"], or: "Collection"), detail: AgentToolPresentation.counting("requestCount", "request")),
-                approval: .importFromURL
+                approval: .importCollection
             ),
             handler: { host, arguments in try await host.importCollection(arguments) }
         )
     ]
+}
+
+nonisolated extension MCPToolCatalog {
+    static let updateCollectionDescription = """
+    A collection imported from an OpenAPI spec, to update from a newer version of the spec instead \
+    of importing a new collection. Requests the user hasn't edited take the spec's changes, new \
+    operations are added, and removed ones are deleted; edited requests keep the user's changes and \
+    only gain new header and query rows, and are listed in keptEdited and keptRemoved. Variables \
+    the collection lacks are added; baseUrl and auth are never changed. A spec from url links the \
+    collection to it. Returns what changed. One undo step.
+    """
 }
 
 nonisolated extension MCPToolOutputSchemas {

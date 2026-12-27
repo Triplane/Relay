@@ -252,12 +252,55 @@ struct SidebarAddRow: View {
     }
 }
 
+/// The Update badge at the end of a collection row whose linked spec URL has a newer spec: a small
+/// capsule that updates the collection when clicked, with a spinner in place of its label while
+/// fetching. Clicking doesn't select the row.
+struct SpecUpdateCapsule: View {
+    let isFetching: Bool
+    let isEmphasized: Bool
+    let emphasizedForeground: NSColor
+    let action: () -> Void
+
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                Text("Update").hidden()
+                if isFetching {
+                    ProgressView()
+                        .controlSize(.mini)
+                        .tint(foreground)
+                } else {
+                    Text("Update")
+                }
+            }
+            .font(.system(size: 10, weight: .semibold))
+            .foregroundStyle(foreground)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(foreground.opacity(isEmphasized ? 0.22 : 0.14)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(isFetching)
+        .help("Update from Spec")
+        .accessibilityLabel("Update from Spec")
+        .accessibilityIdentifier("sidebar-collection-update-badge")
+    }
+
+    private var foreground: Color {
+        isEmphasized ? Color(nsColor: emphasizedForeground) : theme.accentColor
+    }
+}
+
 /// A collection, folder, request, draft or history row.
 struct SidebarItemRow: View {
     let node: SidebarNode
     let state: SidebarCellState
 
     @Environment(\.appearsActive) private var appearsActive
+    @Environment(WindowState.self) private var windowState: WindowState?
 
     private nonisolated static let coordinateSpace = "SidebarItemRow"
 
@@ -275,6 +318,17 @@ struct SidebarItemRow: View {
                 } action: { minX in
                     state.titleMinX = minX
                 }
+            if value.specUpdate != .hidden, case .collection(let id) = value.key {
+                Spacer(minLength: 4)
+                SpecUpdateCapsule(
+                    isFetching: value.specUpdate == .fetching,
+                    isEmphasized: state.isEmphasized,
+                    emphasizedForeground: state.emphasizedForeground
+                ) {
+                    windowState?.updateCollectionFromSpecURL(id)
+                }
+                .padding(.trailing, 2)
+            }
             if value.isConnected {
                 Spacer(minLength: 4)
                 Circle()

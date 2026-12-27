@@ -43,6 +43,7 @@ nonisolated struct ImportPlan: Hashable, Sendable {
     static func newWorkspace(_ result: ImportResult, collectionName: String? = nil) -> ImportPlan {
         var collection = result.collection
         collection.name = collectionName?.trimmed.nonEmpty ?? result.collection.name
+        collection.source = result.specSource
         var variables = result.variables
         if result.hasScripts {
             collection.variables += variables
@@ -65,6 +66,7 @@ nonisolated struct ImportPlan: Hashable, Sendable {
     static func existingWorkspace(_ result: ImportResult, workspace: Workspace, collectionName: String? = nil) -> ImportPlan {
         var collection = result.collection
         collection.name = collectionName?.trimmed.nonEmpty ?? result.collection.name
+        collection.source = result.specSource
         collection.variables += result.variables
         collection.auth = result.rootAuth
         let requests = result.requests

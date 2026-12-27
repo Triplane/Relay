@@ -81,7 +81,7 @@ nonisolated enum ImportLoader {
         }
     }
 
-    private static func readFile(_ url: URL) throws -> String {
+    static func readFile(_ url: URL) throws -> String {
         let didAccess = url.startAccessingSecurityScopedResource()
         defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
 
@@ -102,12 +102,30 @@ nonisolated enum ImportLoader {
     }
 
     private static func fetch(_ url: URL) async throws -> String {
+        try await fetchSpec(url).text ?? ""
+    }
+
+    /// What `fetchSpec` got: the text, or nil when the server said it hadn't changed (304), with
+    /// the validators to send next time.
+    nonisolated struct FetchedText: Hashable, Sendable {
+        var text: String?
+        var etag: String?
+        var lastModified: String?
+    }
+
+    /// Downloads a document over http or https through Settings → Network's proxy. With `etag` or
+    /// `lastModified` it's a conditional GET, and a 304 comes back without text.
+    static func fetchSpec(_ url: URL, etag: String? = nil, lastModified: String? = nil) async throws -> FetchedText {
         guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https", url.host != nil else {
             throw ImportError.invalid("Enter an http or https URL.")
         }
 
         var request = URLRequest(url: url, timeoutInterval: 30)
         request.setValue("application/json, application/yaml, text/yaml, */*;q=0.8", forHTTPHeaderField: "Accept")
+        if let etag { request.setValue(etag, forHTTPHeaderField: "If-None-Match") }
+        if let lastModified { request.setValue(lastModified, forHTTPHeaderField: "If-Modified-Since") }
+        // Validators are what decide; a cache would answer for the server.
+        request.cachePolicy = .reloadIgnoringLocalCacheData
         // Through Settings → Network's proxy, as requests go.
         let proxy = ProxyPreferences.route(usesProxy: true, password: { KeychainProxyPasswordStore().load() })
         if case .misconfigured(let message) = proxy {
@@ -126,7 +144,13 @@ nonisolated enum ImportLoader {
             throw ImportError.invalid("Couldn't download the file: \(error.localizedDescription)")
         }
 
+        var result = FetchedText()
         if let http = response as? HTTPURLResponse {
+            result.etag = http.value(forHTTPHeaderField: "ETag")
+            result.lastModified = http.value(forHTTPHeaderField: "Last-Modified")
+            if http.statusCode == 304, etag != nil || lastModified != nil {
+                return result
+            }
             guard (200..<300).contains(http.statusCode) else {
                 throw ImportError.invalid("The server responded with HTTP \(http.statusCode).")
             }
@@ -153,7 +177,8 @@ nonisolated enum ImportLoader {
         } catch {
             throw ImportError.invalid("Couldn't download the file: \(error.localizedDescription)")
         }
-        return try decode(data)
+        result.text = try decode(data)
+        return result
     }
 
     /// UTF-8 (with or without a BOM), or UTF-16 with a BOM.

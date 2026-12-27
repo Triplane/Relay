@@ -6,11 +6,14 @@ import Foundation
 /// carry over to it, so its scripts wait for Allow like any other import's.
 nonisolated enum RelayImportCopy {
     /// The collection, its folders and its requests under new ids. Requests the tree doesn't
-    /// reference are dropped.
+    /// reference are dropped. A spec link keeps its URL but not its path.
     static func collection(_ collection: Collection, requests: [HTTPRequestModel]) -> (collection: Collection, requests: [HTTPRequestModel]) {
         var requestIdMap: [UUID: UUID] = [:]
         var copy = collection
         copy.id = UUID()
+        // The requests keep their `origin` and the collection its spec URL, which still describe
+        // them; a spec's path is relative to a workspace folder the copy isn't in.
+        copy.source?.path = nil
         copy.items = collection.items.map { $0.copiedWithFreshIds(requestIdMap: &requestIdMap) }
         let copiedRequests: [HTTPRequestModel] = requests.compactMap { request in
             guard let newId = requestIdMap[request.id] else { return nil }

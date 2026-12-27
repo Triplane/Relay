@@ -16,6 +16,8 @@ struct OverflowMenuItem {
     /// Indents the item, e.g. to show a tree of destinations in a flat menu.
     var indentationLevel: Int = 0
     var isSeparator: Bool = false
+    /// A heading over the items that follow it, which can't be chosen.
+    var isHeader: Bool = false
     let action: () -> Void
 
     static func submenu(_ title: String, systemImage: String? = nil, items: [OverflowMenuItem]) -> OverflowMenuItem {
@@ -24,6 +26,10 @@ struct OverflowMenuItem {
 
     static var separator: OverflowMenuItem {
         OverflowMenuItem(title: "", isSeparator: true, action: {})
+    }
+
+    static func header(_ title: String) -> OverflowMenuItem {
+        OverflowMenuItem(title: title, isHeader: true, action: {})
     }
 }
 
@@ -149,6 +155,10 @@ final class OverflowMenuController: NSObject, NSMenuDelegate {
         for item in items {
             if item.isSeparator {
                 menu.addItem(.separator())
+                continue
+            }
+            if item.isHeader {
+                menu.addItem(.sectionHeader(title: item.title))
                 continue
             }
             let menuItem = NSMenuItem(title: item.title, action: nil, keyEquivalent: "")

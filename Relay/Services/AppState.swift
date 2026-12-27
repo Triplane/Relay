@@ -58,6 +58,21 @@ final class AppState {
     var unavailableWorkspaces: [UUID: WorkspaceUnavailability] = [:]
     /// A message for the main windows, such as a reload after changes on disk or a failed save.
     var notice: AppNotice?
+    /// The spec URLs this Mac has fetched for each collection, by collection id: what background
+    /// checks may contact and what the sidebar's Update badge reads. Per Mac, in `app-state.json`.
+    /// See `AppState+OpenAPISync`.
+    var specURLChecks: [UUID: SpecURLCheck] = [:]
+    /// Collections whose spec is being fetched, for the badge's spinner.
+    var specFetches: Set<UUID> = []
+    /// Access to each collection's linked spec file on this Mac (a security-scoped bookmark), by
+    /// collection id. Per Mac, in `app-state.json`. See `AppState+SpecFiles`.
+    var specFileRecords: [UUID: SpecFileRecord] = [:]
+    /// Watches linked spec files for changes. See `AppState+SpecFiles`.
+    @ObservationIgnored var specFileWatcher: SpecFileWatcher?
+    /// Each linked spec file's URL while it's being accessed, by collection id.
+    @ObservationIgnored var specFileURLs: [UUID: URL] = [:]
+    /// Spec digests that failed to parse, by collection id, so each failure is shown once.
+    @ObservationIgnored var failedSpecDigests: [UUID: String] = [:]
     /// The persistent notice the last failed save showed, cleared by the next save that succeeds.
     @ObservationIgnored private var saveFailureNoticeId: UUID?
     /// Which scripts the user has allowed to run on this Mac. See `AppState+ScriptApproval`.
@@ -274,6 +289,7 @@ final class AppState {
             }
 
             self.activeEnvironmentIds = Self.activeEnvironmentIds(from: persistedAppState?.activeEnvironmentIds)
+            self.loadSpecRecords(urlChecks: persistedAppState?.specURLChecks, files: persistedAppState?.specFiles)
             self.lastActiveWorkspaceId = self.restoredWorkspaceId(from: persistedAppState?.lastWorkspaceId)
             self.loadScriptApprovals(await storage.loadScriptApprovals())
 
@@ -282,6 +298,7 @@ final class AppState {
             }
             self.hasLoadedFromDisk = true
             self.startWatchingFolders()
+            self.startWatchingSpecFiles()
             // Windows that opened before the load (or were restored with a workspace that's gone)
             // settle on a workspace now.
             self.windows.forEach { $0.validateWorkspaceSelection() }
@@ -920,6 +937,7 @@ final class AppState {
         var duplicate = request
         duplicate.id = UUID()
         duplicate.name = request.name != "" ? "\(request.name) (Copy)" : ""
+        duplicate.origin = nil
         duplicate.createdAt = Date()
         duplicate.updatedAt = Date()
         return duplicate
@@ -1038,6 +1056,8 @@ final class AppState {
         var draft = source
         draft.id = UUID()
         draft.name = source.url.isEmpty ? "Draft" : source.url
+        // A copy: the original, if it still exists, is the one an update follows.
+        draft.origin = nil
         draft.createdAt = Date()
         draft.updatedAt = Date()
         carryScriptApproval(from: .request(source.id), to: .request(draft.id), scripts: draft.scripts)
@@ -1789,7 +1809,9 @@ final class AppState {
             draftOrder: draftIds,
             activeEnvironmentIds: persistedActiveEnvironmentIds,
             workspaceOrder: workspaces.map(\.id),
-            workspaceFolders: persistedWorkspaceFolders
+            workspaceFolders: persistedWorkspaceFolders,
+            specURLChecks: specURLChecks.isEmpty ? nil : Dictionary(uniqueKeysWithValues: specURLChecks.map { ($0.key.uuidString, $0.value) }),
+            specFiles: specFileRecords.isEmpty ? nil : Dictionary(uniqueKeysWithValues: specFileRecords.map { ($0.key.uuidString, $0.value) })
         )
     }
 

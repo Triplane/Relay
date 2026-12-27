@@ -972,9 +972,9 @@ extension SidebarOutlineCoordinator: NSMenuDelegate {
     }
 
     /// A read-only workspace's items keep only what doesn't change it: opening in a new window,
-    /// exporting, and the item settings, which show read-only. The rest stay visible but disabled.
+    /// copying as code, exporting, and the item settings, which show read-only. The rest stay visible but disabled.
     private static func readOnlyItems(_ items: [OverflowMenuItem]) -> [OverflowMenuItem] {
-        let allowed: Set<String> = ["Open in New Window", "Edit Variables…", "Edit Auth…", "Edit Scripts…", "Export…", "Connect", "Disconnect"]
+        let allowed: Set<String> = ["Open in New Window", "Copy As", "Edit Variables…", "Edit Auth…", "Edit Scripts…", "Edit Source…", "Export…", "Connect", "Disconnect"]
         return items.map { item in
             guard !item.isSeparator, !allowed.contains(item.title) else { return item }
             var item = item
@@ -1000,6 +1000,39 @@ extension SidebarOutlineCoordinator: NSMenuDelegate {
         ]
     }
 
+    /// Updating a collection from the OpenAPI spec its requests came from, for a collection with
+    /// imported requests (`WindowState+SpecUpdates`).
+    private func specMenuItems(for collection: Collection) -> [OverflowMenuItem] {
+        guard let appState, let windowState, let config, appState.hasImportedRequests(collection.id) else { return [] }
+        let id = collection.id
+        // The URL items stay in the submenu, disabled, for a collection without a linked URL.
+        let canFetch = collection.source?.url != nil && !appState.specFetches.contains(id)
+        var items: [OverflowMenuItem] = [
+            .separator,
+            .submenu("Update", systemImage: "arrow.triangle.2.circlepath", items: [
+                OverflowMenuItem(title: "From OpenAPI Spec…", systemImage: "doc") {
+                    windowState.chooseSpecFileAndUpdate(id)
+                },
+                OverflowMenuItem(title: "From URL", systemImage: "arrow.down.circle", isEnabled: canFetch) {
+                    windowState.updateCollectionFromSpecURL(id)
+                },
+                .separator,
+                OverflowMenuItem(title: "Check for Updates", systemImage: "magnifyingglass", isEnabled: canFetch) {
+                    windowState.checkSpecForUpdates(id)
+                },
+            ]),
+        ]
+        if appState.specFileNeedsAccess(id) {
+            items.append(OverflowMenuItem(title: "Allow Access…", systemImage: "lock.open") {
+                windowState.allowSpecFileAccess(id)
+            })
+        }
+        items.append(OverflowMenuItem(title: "Edit Source…", systemImage: "link") {
+            config.actions.editItemSettings(.collection(id), .settings)
+        })
+        return items
+    }
+
     private func menuItems(for key: SidebarNodeKey) -> [OverflowMenuItem] {
         guard let appState, let windowState, let config else { return [] }
         let undo = windowState.undoRegistrar
@@ -1020,6 +1053,7 @@ extension SidebarOutlineCoordinator: NSMenuDelegate {
                 OverflowMenuItem(title: "Edit Scripts…", systemImage: "applescript") { config.actions.editItemSettings(.collection(id), .scripts) },
                 .separator,
                 OverflowMenuItem(title: "Export…", systemImage: "square.and.arrow.up") { windowState.showExport(.collection(id)) },
+            ] + specMenuItems(for: collection) + [
                 .separator,
                 OverflowMenuItem(title: "Delete", systemImage: "trash") { [weak self] in self?.delete(key) },
             ]
@@ -1051,10 +1085,14 @@ extension SidebarOutlineCoordinator: NSMenuDelegate {
                 OverflowMenuItem(title: "Duplicate", systemImage: "plus.square.on.square") {
                     if let newId = appState.duplicateRequest(id, undoWith: undo) { windowState.selectRequest(newId) }
                 },
+                copyAsMenu(for: id),
                 moveMenu(for: .request(id), title: "Move To"),
                 OverflowMenuItem(title: "Convert to Draft", systemImage: "doc.badge.plus") {
                     appState.convertRequestToDraft(id, undoWith: undo)
                 },
+            ] + (windowState.canResetToSpec(id) ? [
+                OverflowMenuItem(title: "Reset to Spec", systemImage: "arrow.uturn.backward") { windowState.resetRequestToSpec(id) },
+            ] : []) + [
                 .separator,
                 OverflowMenuItem(title: "Delete", systemImage: "trash") { [weak self] in self?.delete(key) },
             ]
@@ -1068,6 +1106,7 @@ extension SidebarOutlineCoordinator: NSMenuDelegate {
                 OverflowMenuItem(title: "Duplicate", systemImage: "plus.square.on.square") {
                     if let newId = appState.duplicateRequest(id, undoWith: undo) { windowState.selectRequest(newId) }
                 },
+                copyAsMenu(for: id),
                 moveMenu(for: .draft(id), title: "Save to Collection"),
                 .separator,
                 OverflowMenuItem(title: "Delete", systemImage: "trash") { [weak self] in self?.delete(key) },
@@ -1089,6 +1128,38 @@ extension SidebarOutlineCoordinator: NSMenuDelegate {
 
         case .placeholder, .addRow, .showMore:
             return []
+        }
+    }
+
+    /// Copies a request or draft as code: every generator for its kind, grouped as in the Preview
+    /// panel's format menu.
+    private func copyAsMenu(for id: UUID) -> OverflowMenuItem {
+        var items: [OverflowMenuItem] = []
+        if let appState, let request = appState.requests[id], let kind = CodeGenerator.Kind(request) {
+            for group in appState.codeGenerators.groups(for: kind) {
+                if !group.name.isEmpty { items.append(.header(group.name)) }
+                items += group.generators.map { generator in
+                    OverflowMenuItem(title: generator.manifest.name) { [weak self] in self?.copyRequest(id, as: generator) }
+                }
+            }
+        }
+        var menu = OverflowMenuItem.submenu("Copy As", systemImage: "doc.on.doc", items: items)
+        menu.isEnabled = !items.isEmpty
+        return menu
+    }
+
+    /// Leaves the clipboard alone when the generator fails, and says why.
+    private func copyRequest(_ id: UUID, as generator: CodeGenerator) {
+        guard let appState, let request = appState.requests[id] else { return }
+        Task {
+            do {
+                let code = try await appState.generatedCode(for: request, with: generator)
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(code, forType: .string)
+            } catch {
+                let reason = (error as? CodeGeneratorError)?.message ?? error.localizedDescription
+                appState.notice = .failure("Couldn’t copy as \(generator.manifest.name). \(reason)")
+            }
         }
     }
 

@@ -10,7 +10,7 @@ struct WindowStateTests {
         let secondWindow = WindowState(appState: appState)
 
         #expect(!firstWindow.isRequestEditorBottomPanelExpanded)
-        #expect(firstWindow.requestEditorBottomPanelHeight == 180)
+        #expect(firstWindow.requestEditorBottomPanelHeight == nil)
 
         firstWindow.isRequestEditorBottomPanelExpanded = true
         firstWindow.requestEditorBottomPanelHeight = 240
@@ -18,7 +18,24 @@ struct WindowStateTests {
         #expect(firstWindow.isRequestEditorBottomPanelExpanded)
         #expect(firstWindow.requestEditorBottomPanelHeight == 240)
         #expect(!secondWindow.isRequestEditorBottomPanelExpanded)
-        #expect(secondWindow.requestEditorBottomPanelHeight == 180)
+        #expect(secondWindow.requestEditorBottomPanelHeight == nil)
+    }
+
+    @Test func theBottomPanelIsHalfTheEditorUntilResized() {
+        func height(_ height: CGFloat?, dragged: CGFloat = 0, in container: CGFloat) -> CGFloat {
+            BottomPanelLayout.panelHeight(height, resizeTranslation: dragged, containerHeight: container, statusBarHeight: 40)
+        }
+
+        // With its 40-point bar, half of the container.
+        #expect(height(nil, in: 800) == 360)
+        #expect(height(nil, in: 1000) == 460)
+        // Dragging starts from there, and a chosen height no longer follows the container.
+        #expect(height(nil, dragged: -100, in: 800) == 460)
+        #expect(height(240, in: 1000) == 240)
+        // The editor above keeps its minimum, and the panel its own.
+        #expect(height(nil, in: 300) == 100)
+        #expect(height(nil, dragged: 1000, in: 800) == BottomPanelLayout.minimumPanelHeight)
+        #expect(height(5000, in: 800) == 600)
     }
 
     @Test func sidebarModeStartsOnRequestsAndIsWindowLocal() {

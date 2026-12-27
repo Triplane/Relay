@@ -44,6 +44,19 @@ nonisolated struct ImportResult: Hashable, Sendable {
     var environments: [WorkspaceEnvironment] = []
     /// The environment to make active, if the destination workspace has none active.
     var activeEnvironmentId: UUID? = nil
+    /// Where the document was read from: a file or an http(s) URL. OpenAPI only.
+    var sourceURL: URL? = nil
+    /// SHA-256 of the spec's text as read (`SpecSource.digest(ofSpecText:)`), which an update
+    /// compares with a collection's `source`. OpenAPI only; nil when imported from a parsed tree.
+    var specDigest: String? = nil
+
+    /// What the imported collection records about its spec: the digest of the text, and the URL it
+    /// came from when that can be linked (`SpecURLPolicy`). Nil for anything but an OpenAPI spec
+    /// read as text.
+    var specSource: SpecSource? {
+        guard format == .openAPI, let specDigest else { return nil }
+        return SpecSource(url: SpecURLPolicy.link(for: sourceURL), digest: specDigest)
+    }
 
     /// Whether the collection, a folder or a request came with scripts.
     var hasScripts: Bool {

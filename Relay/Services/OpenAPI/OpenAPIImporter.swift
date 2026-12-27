@@ -12,7 +12,9 @@ nonisolated enum OpenAPIImporter {
         } catch {
             throw ImportError.invalid(error.localizedDescription)
         }
-        return try importSpec(root: parsed.value, parseWarnings: parsed.warnings, sourceURL: sourceURL, workspaceId: workspaceId)
+        var result = try importSpec(root: parsed.value, parseWarnings: parsed.warnings, sourceURL: sourceURL, workspaceId: workspaceId)
+        result.specDigest = SpecSource.digest(ofSpecText: text)
+        return result
     }
 
     /// Imports an already-parsed spec.
@@ -148,6 +150,9 @@ nonisolated private struct Builder {
         }
 
         addSummaryWarnings(root: root, operationCount: orderedRequests.count)
+        if SpecURLPolicy.isRefusedRemoteURL(sourceURL) {
+            document.warn(.specURLHoldsCredentials)
+        }
 
         var variables = [KeyValuePair(key: OpenAPIImporter.baseURLVariable, value: baseURL ?? "")]
         // Credential placeholders: their values stay on this Mac.
@@ -165,7 +170,8 @@ nonisolated private struct Builder {
             rootAuth: rootAuth.map { .custom($0) } ?? .inherit,
             folderCount: folderCount,
             skippedRequestCount: skippedOperationCount,
-            warnings: document.warnings
+            warnings: document.warnings,
+            sourceURL: sourceURL
         )
     }
 
@@ -292,7 +298,7 @@ nonisolated private struct Builder {
             }
         }
 
-        return HTTPRequestModel(
+        var request = HTTPRequestModel(
             name: requestName(method: method, path: path, operation: operation),
             method: method,
             url: url(path: path, pathItem: pathItem, operation: operation, pathValues: pathValues),
@@ -303,6 +309,9 @@ nonisolated private struct Builder {
             documentation: documentation(pathItem: pathItem, operation: operation),
             workspaceId: workspaceId
         )
+        // Last, so the digest covers the request exactly as imported.
+        request.origin = ImportOrigin(operation: ImportOrigin.operationKey(method: method, path: path), request: request)
+        return request
     }
 
     /// The operation's documentation fields as written. A path item's summary and description

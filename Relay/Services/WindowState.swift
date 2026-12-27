@@ -46,9 +46,10 @@ final class WindowState: WorkspaceSelecting {
     var showsAllSidebarHistory = false
 
     /// Window-local presentation state for the collapsible area below the
-    /// request editor. The height is retained while the panel is collapsed.
+    /// request editor. The height is nil, for half the editor, until the user
+    /// resizes the panel, and is retained while the panel is collapsed.
     var isRequestEditorBottomPanelExpanded = false
-    var requestEditorBottomPanelHeight: CGFloat = 180
+    var requestEditorBottomPanelHeight: CGFloat?
     /// The GraphQL variables panel's share of the body editor's height, kept as the window
     /// resizes and across requests.
     var graphQLVariablesFraction: CGFloat = 0.4
@@ -67,6 +68,10 @@ final class WindowState: WorkspaceSelecting {
 
     /// The collection or folder export sheet for this window, when it is open.
     var collectionExport: CollectionExportRequest?
+
+    /// The summary of a spec update that kept requests, when it is open. See
+    /// `WindowState+SpecUpdates`.
+    var specUpdateSummary: SpecUpdate?
 
     /// Why a spec or collection file dropped on the window couldn't be imported, shown as an alert.
     var droppedFileImportError: String?
@@ -104,7 +109,7 @@ final class WindowState: WorkspaceSelecting {
 
     let undoRegistrar = UndoRegistrar()
 
-    private let appState: AppState
+    let appState: AppState
 
     init(appState: AppState, workspaceId: UUID? = nil) {
         self.appState = appState
@@ -475,7 +480,7 @@ final class WindowState: WorkspaceSelecting {
     }
 
     var isPresentingSheet: Bool {
-        isShowingCurlImport || apiImport != nil || collectionExport != nil || isShowingOnboarding
+        isShowingCurlImport || apiImport != nil || collectionExport != nil || specUpdateSummary != nil || isShowingOnboarding
     }
 
     /// Handles files dropped on the window or sidebar: a spec, Postman collection or OpenCollection

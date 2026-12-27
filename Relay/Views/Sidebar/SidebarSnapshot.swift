@@ -68,12 +68,15 @@ nonisolated struct SidebarNodeValue: Equatable, Sendable {
     var iconName: String?
     /// The request has an open connection.
     var isConnected = false
+    /// A collection's Update badge, for a spec URL with a newer spec (`AppState.specUpdateBadge`).
+    var specUpdate: SpecUpdateBadge = .hidden
     var children: [SidebarNodeValue] = []
 
     /// Everything but the children, to tell content changes from structural ones.
     func hasSameContent(as other: SidebarNodeValue) -> Bool {
         key == other.key && title == other.title && badge == other.badge
             && colorName == other.colorName && iconName == other.iconName && isConnected == other.isConnected
+            && specUpdate == other.specUpdate
     }
 }
 
@@ -108,13 +111,16 @@ enum SidebarSnapshotBuilder {
         showsAllHistory: Bool = false,
         filter: String,
         connectedIds: Set<UUID> = [],
+        specBadges: [UUID: SpecUpdateBadge] = [:],
         workspaceUnavailable: Bool = false
     ) -> SidebarSnapshot {
         let isFiltering = !filter.isEmpty
         var sections: [SidebarNodeValue] = []
 
         if let workspace {
-            var collections = workspace.collections.compactMap { collectionNode($0, requests: requests, filter: filter, connectedIds: connectedIds) }
+            var collections = workspace.collections.compactMap {
+                collectionNode($0, requests: requests, filter: filter, connectedIds: connectedIds, specUpdate: specBadges[$0.id] ?? .hidden)
+            }
             if workspaceUnavailable {
                 // Explains why instead of offering to create a collection.
                 collections = [SidebarNodeValue(key: .placeholder(.workspace), title: "unavailable")]
@@ -147,7 +153,7 @@ enum SidebarSnapshotBuilder {
 
     /// A collection's row, or nil if the filter hides it. A collection whose name matches keeps
     /// everything in it.
-    private static func collectionNode(_ collection: Collection, requests: [UUID: HTTPRequestModel], filter: String, connectedIds: Set<UUID>) -> SidebarNodeValue? {
+    private static func collectionNode(_ collection: Collection, requests: [UUID: HTTPRequestModel], filter: String, connectedIds: Set<UUID>, specUpdate: SpecUpdateBadge) -> SidebarNodeValue? {
         let matchesName = fuzzyMatch(collection.name, filter: filter)
         let children = itemNodes(collection.items, requests: requests, filter: matchesName ? "" : filter, colorName: collection.colorName, connectedIds: connectedIds)
         guard matchesName || !children.isEmpty else { return nil }
@@ -156,6 +162,7 @@ enum SidebarSnapshotBuilder {
             title: collection.name,
             colorName: collection.colorName,
             iconName: collection.iconName,
+            specUpdate: specUpdate,
             children: children
         )
     }
@@ -200,6 +207,7 @@ final class SidebarSnapshotCache {
         var showsAllHistory: Bool
         var filter: String
         var connectedIds: Set<UUID>
+        var specBadges: [UUID: SpecUpdateBadge]
         var workspaceUnavailable: Bool
     }
 
@@ -216,6 +224,7 @@ final class SidebarSnapshotCache {
         showsAllHistory: Bool,
         filter: String,
         connectedIds: Set<UUID>,
+        specBadges: [UUID: SpecUpdateBadge] = [:],
         workspaceUnavailable: Bool
     ) -> SidebarSnapshot {
         var rows: [UUID: Row] = [:]
@@ -232,6 +241,7 @@ final class SidebarSnapshotCache {
             showsAllHistory: showsAllHistory,
             filter: filter,
             connectedIds: connectedIds,
+            specBadges: specBadges,
             workspaceUnavailable: workspaceUnavailable
         )
         if inputs == self.inputs, let snapshot { return snapshot }
@@ -243,6 +253,7 @@ final class SidebarSnapshotCache {
             showsAllHistory: showsAllHistory,
             filter: filter,
             connectedIds: connectedIds,
+            specBadges: specBadges,
             workspaceUnavailable: workspaceUnavailable
         )
         self.inputs = inputs

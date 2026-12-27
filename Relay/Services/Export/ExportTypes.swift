@@ -94,4 +94,6 @@ nonisolated struct ExportSource: Hashable, Sendable {
     var activeEnvironmentId: UUID? = nil
     var globalVariables: [KeyValuePair] = []
     var globalAuth: AuthPolicy = .none
+    /// Whether the exported collection follows an OpenAPI spec (`Collection.source`).
+    var hasSpecSource = false
 }

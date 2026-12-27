@@ -326,6 +326,8 @@ extension AppState {
         let copiedRequests: [HTTPRequestModel] = requestIdMap.compactMap { oldId, newId in
             guard var request = requests[oldId] else { return nil }
             request.id = newId
+            // Two requests mustn't claim one operation, so only the original follows the spec.
+            request.origin = nil
             request.createdAt = now
             request.updatedAt = now
             if let destinationWorkspaceId { request.workspaceId = destinationWorkspaceId }

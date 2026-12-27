@@ -6,17 +6,23 @@ import Foundation
 /// other than `.json` are ignored. Each folder's events are debounced, then `onChange` is called on
 /// the main queue with its workspace id; the caller checks whether anything really changed, since
 /// Relay's own writes are reported too.
+///
+/// Given a file name (`watch(_:root:file:)`), a stream watches only that file in `root`: linked
+/// OpenAPI spec files (`SpecFileWatcher`).
 final class WorkspaceFolderWatcher {
     private final class Stream {
         let workspaceId: UUID
         let root: URL
+        /// The one file in `root` that counts, or nil for every `.json` file under it.
+        let file: String?
         weak var watcher: WorkspaceFolderWatcher?
         var stream: FSEventStreamRef?
         var pending: DispatchWorkItem?
 
-        init(workspaceId: UUID, root: URL, watcher: WorkspaceFolderWatcher) {
+        init(workspaceId: UUID, root: URL, file: String?, watcher: WorkspaceFolderWatcher) {
             self.workspaceId = workspaceId
             self.root = root
+            self.file = file
             self.watcher = watcher
         }
     }
@@ -42,13 +48,14 @@ final class WorkspaceFolderWatcher {
 
     func root(of id: UUID) -> URL? { streams[id]?.root }
 
-    /// Watches `root` for `workspaceId`, replacing any folder it watched before.
-    func watch(_ workspaceId: UUID, root: URL) {
+    /// Watches `root` for `workspaceId`, replacing any folder it watched before. With `file`, only
+    /// changes to that file in `root` count.
+    func watch(_ workspaceId: UUID, root: URL, file: String? = nil) {
         if let existing = streams[workspaceId] {
-            guard existing.root.standardizedFileURL != root.standardizedFileURL else { return }
+            guard existing.root.standardizedFileURL != root.standardizedFileURL || existing.file != file else { return }
             unwatch(workspaceId)
         }
-        let entry = Stream(workspaceId: workspaceId, root: root, watcher: self)
+        let entry = Stream(workspaceId: workspaceId, root: root, file: file, watcher: self)
         var context = FSEventStreamContext(
             version: 0,
             info: Unmanaged.passUnretained(entry).toOpaque(),
@@ -62,7 +69,10 @@ final class WorkspaceFolderWatcher {
             let paths = Unmanaged<CFArray>.fromOpaque(paths).takeUnretainedValue() as? [String] ?? []
             MainActor.assumeIsolated {
                 let entry = Unmanaged<Stream>.fromOpaque(info).takeUnretainedValue()
-                guard paths.prefix(count).contains(where: { WorkspaceFolderWatcher.isRelevant($0, in: entry.root) }) else { return }
+                guard paths.prefix(count).contains(where: { path in
+                    if let file = entry.file { return URL(fileURLWithPath: path).lastPathComponent == file }
+                    return WorkspaceFolderWatcher.isRelevant(path, in: entry.root)
+                }) else { return }
                 entry.watcher?.schedule(entry)
             }
         }

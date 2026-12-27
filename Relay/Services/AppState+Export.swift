@@ -18,7 +18,9 @@ extension AppState {
                 scripts: collection.scripts,
                 settings: collection.settings
             )
-            return exportSource(id: id, isFolder: false, root: root, items: collection.items, ancestors: [], workspace: workspace)
+            var source = exportSource(id: id, isFolder: false, root: root, items: collection.items, ancestors: [], workspace: workspace)
+            source.hasSpecSource = collection.source != nil
+            return source
 
         case .folder(let id):
             guard let location = locateItem(id),

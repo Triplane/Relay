@@ -15,7 +15,7 @@ nonisolated enum MCPToolOutputSchemas {
 
     static let importResult = object([
         "format": string,
-        "kind": ["type": "string", "enum": ["collection", "environment"]],
+        "kind": ["type": "string", "enum": ["collection", "environment", "update"]],
         "formatVersion": string,
         "workspaceId": string,
         "workspaceName": string,
@@ -34,8 +34,21 @@ nonisolated enum MCPToolOutputSchemas {
         "environmentsAdded": strings,
         "secretVariables": strings,
         "renamedVariables": strings,
+        "upToDate": boolean,
+        "summary": string,
+        "added": syncItems,
+        "updated": syncItems,
+        "deleted": syncItems,
+        "keptEdited": syncItems,
+        "keptRemoved": syncItems,
+        "specUrl": nullableString,
         "warnings": strings
     ], required: ["format", "kind", "workspaceId", "workspaceName", "warnings"])
+
+    /// Requests an OpenAPI update added, changed, deleted or kept.
+    static let syncItems = array(object([
+        "requestId": string, "name": string, "method": string, "operation": string
+    ], required: ["requestId", "name", "method", "operation"]))
 
     static let draft = object([
         "draftId": string, "name": string, "method": string, "kind": string, "url": string,

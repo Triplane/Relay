@@ -65,11 +65,11 @@ private struct KeyCompletionTextFieldRepresentable: NSViewRepresentable {
         context.coordinator.parent = self
         context.coordinator.updatePanelAppearance(textField.effectiveAppearance)
 
-        if !context.coordinator.isAcceptingSuggestion, textField.stringValue != text {
-            textField.stringValue = text
-        }
-
-        textField.placeholderString = placeholder
+        InsetTextFieldSupport.update(
+            textField,
+            value: context.coordinator.isAcceptingSuggestion ? nil : text,
+            placeholder: placeholder
+        )
         textField.setAccessibilityLabel(placeholder)
         textField.isEnabled = isEnabled
         textField.isEditable = isEnabled

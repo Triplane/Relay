@@ -445,7 +445,7 @@ private struct RequestPreviewView: View {
             }
         }
 
-        let preview = await Self.render(generator, export: export, runtime: appState.codeGenerators.runtime)
+        let preview = await Self.render(generator, export: export, registry: appState.codeGenerators)
         guard !Task.isCancelled else { return }
         generated = GeneratedPreview(input: input, requestId: request.id, generatorId: generator.id, preview: preview)
     }
@@ -457,33 +457,27 @@ private struct RequestPreviewView: View {
             return preview
         case .generate(let generator, let export):
             if let generated, generated.input == input { return generated.preview }
-            return await Self.render(generator, export: export, runtime: appState.codeGenerators.runtime)
+            return await Self.render(generator, export: export, registry: appState.codeGenerators)
         }
     }
 
     /// The generated code, or an explanation of why there is none. A generator that throws — which
     /// includes one the user is midway through editing — must never blank the pane silently.
-    /// The runtime blocks its caller while the script runs, so this keeps it off the main actor.
     private static func render(
         _ generator: CodeGenerator,
         export: ExportRequest,
-        runtime: ScriptRuntime
+        registry: CodeGeneratorRegistry
     ) async -> Preview {
-        await Task.detached(priority: .userInitiated) {
-            do {
-                let result = try runtime.generate(generator, request: export)
-                guard !result.logs.isEmpty else { return Preview(text: result.code, isError: false) }
-                let logs = result.logs.map { "// \($0)" }.joined(separator: "\n")
-                return Preview(text: logs + "\n\n" + result.code, isError: false)
-            } catch let error as CodeGeneratorError {
-                return Preview(
-                    text: "\(generator.manifest.name) could not generate this request.\n\n\(error.message)",
-                    isError: true
-                )
-            } catch {
-                return Preview(text: error.localizedDescription, isError: true)
-            }
-        }.value
+        do {
+            return Preview(text: try await registry.generate(generator, for: export).text, isError: false)
+        } catch let error as CodeGeneratorError {
+            return Preview(
+                text: "\(generator.manifest.name) could not generate this request.\n\n\(error.message)",
+                isError: true
+            )
+        } catch {
+            return Preview(text: error.localizedDescription, isError: true)
+        }
     }
 
     // MARK: - Picker

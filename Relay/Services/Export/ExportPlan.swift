@@ -111,6 +111,11 @@ nonisolated struct ExportPlan: Sendable {
             warnings.warn(.mergedInheritedScripts)
         }
 
+        // `origin` and `source` are Relay's own; no format has a place for them.
+        if source.hasSpecSource || source.requests.values.contains(where: { $0.origin != nil }) {
+            warnings.warn(.droppedSpecLinks)
+        }
+
         // Take the secrets out.
         variables = redaction.variables(merged)
         auth = redaction.auth(rootAuth)

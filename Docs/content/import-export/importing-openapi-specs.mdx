@@ -84,6 +84,49 @@ For OpenID Connect, fill in the authorization and token URLs from the provider's
 
 The Preview lists anything Relay couldn't import exactly as the spec describes it, such as a missing server, path parameters without values, security schemes it doesn't support, operations whose method it can't send, webhooks, and external examples, which it doesn't download.
 
+## Update a collection from its spec
+
+When an API changes, update the collection you imported instead of importing it again. Relay keeps your work: requests you've edited keep your changes, and every request keeps its scripts and settings.
+
+Relay compares each request with the spec it came from:
+
+- A request you haven't edited takes the spec's changes, and one whose operation the spec dropped is deleted.
+- A request you've edited keeps your changes. If the spec added header or query parameters to its operation, Relay adds them to the request.
+- A request you've edited whose operation the spec dropped stays where it is.
+- A new operation becomes a new request, in the folder for its first tag.
+- Variables the spec needs that the collection doesn't have are added. Relay never changes a variable's value, so `baseUrl` and your credentials stay as they are. If the spec's server or authentication changed, Relay tells you rather than changing them.
+
+Requests you add yourself aren't touched. To undo an update, choose Edit > Undo.
+
+### Update from a file
+
+1. Control-click the collection in the sidebar and choose Update > From OpenAPI Spec….
+2. Choose the spec file and click Update.
+
+You can also choose File > Import > OpenAPI Spec…, load the spec, select Update existing collection next to Import into, and choose the collection.
+
+When the update kept edited requests whose operations changed or were removed, Relay lists them. Click Reset to Spec to give a request the spec's version, or Delete to remove one the spec dropped. Reset to Spec keeps the request's scripts and settings. To reset a request later, Control-click it and choose Reset to Spec.
+
+### Keep a collection updated from a URL
+
+A collection imported or updated from a URL stays linked to that URL. When the spec there changes, an Update button appears next to the collection in the sidebar. Click it to update the collection.
+
+Relay checks linked URLs when you open a workspace and when you switch back to Relay, at most once every 15 minutes for each URL, and only for URLs you've fetched on this Mac. A check never changes the collection. To check now, Control-click the collection and choose Update > Check for Updates. To update without waiting, choose Update > From URL.
+
+To turn off checks, choose Relay > Settings, click Network, then turn off Check Linked Specs for Updates.
+
+To change or remove the link, Control-click the collection and choose Edit Source…. In the Spec section, enter another URL, or click Detach from Spec. A URL that holds a password or token isn't linked, since the link is saved in the workspace's files.
+
+### Keep a collection updated from a file
+
+In a workspace kept in a folder, such as one in a Git repository, a collection can follow a spec file. Whenever the file changes, Relay updates the collection.
+
+To link a file when you import, turn on Keep Updated from This File in the importer. To link an existing collection, choose Edit Source… and click Choose… next to File.
+
+Relay saves the file's location relative to the workspace's folder, so it works for everyone who opens the repository. If the file is outside the workspace's folder, each person allows Relay to read it once: Control-click the collection, choose Allow Access…, and choose the file.
+
+When someone commits an updated collection along with the spec, Relay loads their update rather than applying the spec again.
+
 ## See Also
 
 - [Importing Postman collections and environments](./importing-postman-collections-and-environments): Bring Postman collections, with their folders, auth and scripts, and Postman environments into Relay.

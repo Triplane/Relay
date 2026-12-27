@@ -112,6 +112,14 @@ final class CodeGeneratorRegistry {
             }
     }
 
+    /// Runs `generator` off the main actor: the runtime blocks its caller while the script runs.
+    func generate(_ generator: CodeGenerator, for request: ExportRequest) async throws -> CodeGenerationResult {
+        let runtime = runtime
+        return try await Task.detached(priority: .userInitiated) {
+            try runtime.generate(generator, request: request)
+        }.value
+    }
+
     subscript(id: String) -> CodeGenerator? {
         generators.first { $0.id == id }
     }

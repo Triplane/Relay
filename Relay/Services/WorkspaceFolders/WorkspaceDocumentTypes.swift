@@ -106,8 +106,10 @@ nonisolated struct CollectionDocument: Codable, IdentifiedDocument {
     var auth: AuthPolicy
     var scripts: ScriptSet
     var settings: RequestSettings
+    /// The OpenAPI spec the collection follows (`Collection.source`).
+    var source: SpecSource?
 
-    init(id: UUID, order: Int?, name: String, colorName: String?, iconName: String?, variables: [KeyValuePair], auth: AuthPolicy, scripts: ScriptSet, settings: RequestSettings) {
+    init(id: UUID, order: Int?, name: String, colorName: String?, iconName: String?, variables: [KeyValuePair], auth: AuthPolicy, scripts: ScriptSet, settings: RequestSettings, source: SpecSource? = nil) {
         self.id = id
         self.order = order
         self.name = name
@@ -117,10 +119,11 @@ nonisolated struct CollectionDocument: Codable, IdentifiedDocument {
         self.auth = auth
         self.scripts = scripts
         self.settings = settings
+        self.source = source
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, order, name, colorName, iconName, variables, auth, scripts, settings
+        case id, order, name, colorName, iconName, variables, auth, scripts, settings, source
     }
 
     init(from decoder: Decoder) throws {
@@ -134,6 +137,8 @@ nonisolated struct CollectionDocument: Codable, IdentifiedDocument {
         auth = try container.decodeIfPresent(AuthPolicy.self, forKey: .auth) ?? .inherit
         scripts = try container.decodeIfPresent(ScriptSet.self, forKey: .scripts) ?? ScriptSet()
         settings = try container.decodeIfPresent(RequestSettings.self, forKey: .settings) ?? RequestSettings()
+        // A link this build can't read leaves the collection unlinked rather than unreadable.
+        source = try? container.decodeIfPresent(SpecSource.self, forKey: .source)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -147,6 +152,7 @@ nonisolated struct CollectionDocument: Codable, IdentifiedDocument {
         if auth != .inherit { try container.encode(auth, forKey: .auth) }
         if !scripts.isEmpty { try container.encode(scripts, forKey: .scripts) }
         if !settings.isEmpty { try container.encode(settings, forKey: .settings) }
+        try container.encodeIfPresent(source, forKey: .source)
     }
 }
 

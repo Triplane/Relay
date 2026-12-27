@@ -58,12 +58,14 @@ nonisolated enum ImportFormatDetector {
 
         switch format {
         case .openAPI:
-            return .collection(try OpenAPIImporter.importSpec(
+            var result = try OpenAPIImporter.importSpec(
                 root: root,
                 parseWarnings: parsed.warnings,
                 sourceURL: sourceURL,
                 workspaceId: workspaceId
-            ))
+            )
+            result.specDigest = SpecSource.digest(ofSpecText: text)
+            return .collection(result)
         case .postman:
             return .collection(try PostmanImporter.importCollection(
                 root: root,

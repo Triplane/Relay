@@ -5,6 +5,7 @@ import SwiftUI
 /// stays with a close button until it's dismissed or resolved.
 struct AppNoticeView: View {
     @Environment(AppState.self) private var appState
+    @Environment(WindowState.self) private var windowState
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -16,6 +17,15 @@ struct AppNoticeView: View {
                     } icon: {
                         Image(systemName: notice.systemImage)
                             .foregroundStyle(notice.kind == .failure ? AnyShapeStyle(.orange) : AnyShapeStyle(.primary))
+                    }
+                    if let update = notice.specUpdate {
+                        Button("Review…") {
+                            windowState.specUpdateSummary = update
+                            withAnimation { appState.notice = nil }
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(theme.accentColor)
+                        .accessibilityIdentifier("app-notice-review")
                     }
                     if notice.isPersistent {
                         Button {

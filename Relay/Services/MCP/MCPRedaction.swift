@@ -167,9 +167,7 @@ nonisolated struct MCPRedaction: Sendable {
     }
 
     static func isSensitiveName(_ name: String) -> Bool {
-        let lowered = name.lowercased()
-        return FieldCipher.isSensitiveHeader(lowered)
-            || sensitiveNameFragments.contains { lowered.contains($0) }
+        SensitiveNames.contains(name)
     }
 
     /// Whether a value is only variable references, perhaps after an auth scheme, as in
@@ -184,11 +182,6 @@ nonisolated struct MCPRedaction: Sendable {
         }
         return !remainder.unicodeScalars.contains { CharacterSet.alphanumerics.contains($0) }
     }
-
-    private static let sensitiveNameFragments = [
-        "token", "secret", "api-key", "api_key", "apikey", "authorization", "x-auth", "auth-",
-        "cookie", "session", "signature", "password",
-    ]
 
     private static func isSensitiveJSONKey(_ key: String) -> Bool {
         let normalized = key.lowercased().filter { $0 != "_" && $0 != "-" }

@@ -18,6 +18,7 @@ struct NetworkSettingsView: View {
     @AppStorage(NetworkPreferences.followsOriginalMethodKey) private var followsOriginalMethod = false
     @AppStorage(NetworkPreferences.keepsAuthorizationAcrossOriginsKey) private var keepsAuthorizationAcrossOrigins = false
     @AppStorage(NetworkPreferences.verifiesCertificatesKey) private var verifiesCertificates = true
+    @AppStorage(SpecUpdatePreferences.checksInBackgroundKey) private var checksSpecsInBackground = true
 
     var body: some View {
         Form {
@@ -63,6 +64,13 @@ struct NetworkSettingsView: View {
                     .accessibilityIdentifier("settings.network.verifyCertificates")
             } header: {
                 Text("Certificates")
+            }
+
+            Section {
+                Toggle("Check Linked Specs for Updates", isOn: $checksSpecsInBackground)
+                    .accessibilityIdentifier("settings.network.spec-update-checks")
+            } header: {
+                Text("OpenAPI")
             }
         }
         .formStyle(.grouped)

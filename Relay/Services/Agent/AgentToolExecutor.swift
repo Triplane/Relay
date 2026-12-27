@@ -236,6 +236,36 @@ final class AgentToolExecutor: AgentToolExecuting {
         )
     }
 
+    /// What an `import_collection` update from spec text would add that carries credentials: the
+    /// collection's name and the credential names its requests would gain. Nil when it adds none,
+    /// or isn't an update the tool would run.
+    func specUpdateAddsCredentials(_ arguments: [String: JSONValue]) -> (collection: String, added: [String])? {
+        guard let id = arguments["collectionId"]?.stringValue.flatMap(UUID.init(uuidString:)),
+              let text = arguments["content"]?.stringValue ?? arguments["spec"]?.stringValue,
+              let (collection, _) = try? host.collection(withId: id),
+              let spec = try? OpenAPIImporter.importSpec(text),
+              let changes = appState.previewCollectionUpdate(id, from: spec) else { return nil }
+        var added: Set<String> = []
+        for change in changes {
+            let before = change.before.map(credentialNames(of:)) ?? []
+            added.formUnion(credentialNames(of: change.after).subtracting(before))
+        }
+        return added.isEmpty ? nil : (collection.name, added.sorted())
+    }
+
+    /// The card for an update from a spec that gives requests credentials they didn't carry.
+    func specUpdateCredentialsPrompt(arguments: [String: JSONValue]) -> Prompt? {
+        guard let found = specUpdateAddsCredentials(arguments) else { return nil }
+        return Prompt(
+            gate: .changeCredentials,
+            title: "Add Credentials",
+            target: found.collection,
+            origin: nil,
+            notes: ["Requests in \(found.collection) would send \(found.added.joined(separator: ", ")) when sent."],
+            fingerprint: found.added.joined(separator: "\n") + "\u{0}" + found.collection
+        )
+    }
+
     /// The card for saving a generator, from what the check found rather than what the model says:
     /// the manifest's id, the generator it replaces and the test run's warnings, with the source
     /// as a chip that opens it, against the one it replaces, in the diff window.

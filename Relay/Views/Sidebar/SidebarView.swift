@@ -179,6 +179,7 @@ struct SidebarView: View {
                 showsAllHistory: windowState.showsAllSidebarHistory,
                 filter: filterText,
                 connectedIds: Set(appState.connections.filter { $0.value.isOpen }.keys),
+                specBadges: windowState.workspace.map { appState.specUpdateBadges(in: $0) } ?? [:],
                 workspaceUnavailable: appState.isWorkspaceUnavailable(windowState.workspaceId)
             ),
             selectedKey: selectedKey,

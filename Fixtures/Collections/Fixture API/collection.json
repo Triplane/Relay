@@ -14,6 +14,10 @@
     "postResponse" : "relay.test('Succeeded', () => {\n  relay.expect(relay.response.code).to.be.below(500);\n});",
     "preRequest" : "relay.request.headers.upsert({ key: 'X-Trace', value: relay.variables.replaceIn('{{$guid}}') });"
   },
+  "source" : {
+    "digest" : "8e5b1f3e2f1d0c4a7b6e9d8c5a4f3e2d1c0b9a8f7e6d5c4b3a2918f7e6d5c4b3",
+    "url" : "https://api.example.com/openapi.json"
+  },
   "variables" : [
     {
       "key" : "baseUrl",

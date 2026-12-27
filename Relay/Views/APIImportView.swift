@@ -40,6 +40,8 @@ struct APIImportView: View {
     private enum DestinationKind: Hashable {
         case newWorkspace
         case existingWorkspace
+        /// An OpenAPI spec updating a collection imported from it (`AppState.updateCollection`).
+        case updateCollection
     }
 
     @State private var format: ImportFormat
@@ -53,6 +55,8 @@ struct APIImportView: View {
     @State private var workspaceName = ""
     @State private var targetWorkspaceId: UUID?
     @State private var collectionName = ""
+    @State private var targetCollectionId: UUID?
+    @State private var keepsFileUpdated = false
     @State private var environmentName = ""
     @State private var isDropTargeted = false
     @State private var isWarningsExpanded = true
@@ -85,6 +89,10 @@ struct APIImportView: View {
         .onChange(of: pastedText) { _, text in
             guard source == .paste else { return }
             load(.text(text), debounce: true)
+        }
+        .onChange(of: targetWorkspaceId) { _, _ in chooseCollectionToUpdate() }
+        .onChange(of: canUpdateCollection) { _, canUpdate in
+            if !canUpdate, destinationKind == .updateCollection { destinationKind = .existingWorkspace }
         }
     }
 
@@ -124,7 +132,7 @@ struct APIImportView: View {
                 .keyboardShortcut(.cancelAction)
                 .accessibilityIdentifier("openapi-import-cancel")
 
-                Button("Import") {
+                Button(destinationKind == .updateCollection ? "Update" : "Import") {
                     performImport(plan)
                 }
                 .buttonStyle(.beveledProminent)
@@ -243,6 +251,11 @@ struct APIImportView: View {
                 Picker("Import into", selection: $destinationKind) {
                     Text("New workspace").tag(DestinationKind.newWorkspace)
                     Text("Existing workspace").tag(DestinationKind.existingWorkspace)
+                    if canUpdateCollection {
+                        Text("Update existing collection")
+                            .tag(DestinationKind.updateCollection)
+                            .accessibilityIdentifier("import-destination-update")
+                    }
                 }
                 .pickerStyle(.radioGroup)
                 .horizontalRadioGroupLayout()
@@ -260,18 +273,84 @@ struct APIImportView: View {
                 case .newWorkspace:
                     InsetTextField("Workspace name", text: $workspaceName, prompt: specTitle ?? "Imported API", style: .filled)
                         .accessibilityIdentifier("openapi-import-workspace-name")
-                case .existingWorkspace:
+                case .existingWorkspace, .updateCollection:
                     workspacePicker
                         .accessibilityIdentifier("openapi-import-workspace-picker")
                 }
             }
 
             GridRow {
-                Text("Collection name")
-                InsetTextField("Collection name", text: $collectionName, prompt: specTitle ?? "Imported API", style: .filled)
-                    .accessibilityIdentifier("openapi-import-collection-name")
+                ZStack(alignment: .leading) {
+                    Text("Collection name").hidden()
+                    Text(destinationKind == .updateCollection ? "Collection" : "Collection name")
+                }
+                if destinationKind == .updateCollection {
+                    collectionPicker
+                        .accessibilityIdentifier("openapi-import-collection-picker")
+                } else {
+                    InsetTextField("Collection name", text: $collectionName, prompt: specTitle ?? "Imported API", style: .filled)
+                        .accessibilityIdentifier("openapi-import-collection-name")
+                }
+            }
+
+            if canKeepFileUpdated {
+                GridRow {
+                    Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                    Toggle("Keep Updated from This File", isOn: $keepsFileUpdated)
+                        .accessibilityIdentifier("openapi-import-keep-updated")
+                }
             }
         }
+    }
+
+    /// The target workspace's collections with requests imported from a spec.
+    private var updatableCollections: [Collection] {
+        guard let workspace = appState.workspaces.first(where: { $0.id == targetWorkspaceId }) else { return [] }
+        return workspace.collections.filter { appState.hasImportedRequests($0.id) }
+    }
+
+    private var collectionPicker: some View {
+        BorderlessSelect(
+            selection: $targetCollectionId,
+            options: updatableCollections.map { Optional($0.id) },
+            accessibilityLabel: "Collection",
+            style: .filled,
+            width: 280
+        ) { id in
+            updatableCollections.first { $0.id == id }?.name ?? "Choose Collection"
+        }
+    }
+
+    /// Whether the document can update a collection: an OpenAPI spec, with a workspace holding a
+    /// collection imported from one.
+    private var canUpdateCollection: Bool {
+        guard case .parsed(let result) = phase, result.specDigest != nil else { return false }
+        return appState.workspaces.contains { workspace in
+            workspace.collections.contains { appState.hasImportedRequests($0.id) }
+        }
+    }
+
+    /// Whether the collection can follow the chosen file: an OpenAPI spec from a file, going into a
+    /// workspace kept in a folder.
+    private var canKeepFileUpdated: Bool {
+        guard source == .file, fileURL != nil, destinationKind != .newWorkspace,
+              case .parsed(let result) = phase, result.specDigest != nil else { return false }
+        return appState.canLinkSpecFile(in: targetWorkspaceId)
+    }
+
+    /// Preselects the collection to update: one linked to the spec's URL, else one of the spec's
+    /// name, else the first.
+    private func chooseCollectionToUpdate() {
+        let candidates = updatableCollections
+        if let targetCollectionId, candidates.contains(where: { $0.id == targetCollectionId }) { return }
+        guard case .parsed(let result) = phase else {
+            targetCollectionId = candidates.first?.id
+            return
+        }
+        let url = SpecURLPolicy.link(for: result.sourceURL)
+        targetCollectionId = (url.flatMap { url in candidates.first { $0.source?.url == url } }
+            ?? candidates.first { $0.name == result.title }
+            ?? candidates.first)?.id
     }
 
     private var environmentDestinationForm: some View {
@@ -621,6 +700,11 @@ struct APIImportView: View {
         case .existingWorkspace:
             guard let workspace = appState.workspaces.first(where: { $0.id == targetWorkspaceId }) else { return nil }
             return .existingWorkspace(result, workspace: workspace, collectionName: collectionName)
+        case .updateCollection:
+            // The preview shows the spec as an import would lay it out.
+            guard let workspace = appState.workspaces.first(where: { $0.id == targetWorkspaceId }),
+                  let targetCollectionId, workspace.collections.contains(where: { $0.id == targetCollectionId }) else { return nil }
+            return .existingWorkspace(result, workspace: workspace, collectionName: collectionName)
         }
     }
 
@@ -728,7 +812,9 @@ struct APIImportView: View {
 
     private func showResult(_ document: ImportedDocument) {
         switch document {
-        case .collection(let result): phase = .parsed(result)
+        case .collection(let result):
+            phase = .parsed(result)
+            chooseCollectionToUpdate()
         case .environment(let environmentImport): phase = .parsedEnvironment(environmentImport)
         }
         isWarningsExpanded = document.warnings.count <= 5
@@ -746,7 +832,16 @@ struct APIImportView: View {
             windowState.apiImport = nil
             return
         }
-        guard let plan, case .parsed(let result) = phase else { return }
+        guard var plan, case .parsed(let result) = phase else { return }
+
+        if destinationKind == .updateCollection {
+            updateCollection(from: result)
+            return
+        }
+        let linkedFile = canKeepFileUpdated && keepsFileUpdated ? fileURL : nil
+        if let linkedFile, let targetWorkspaceId {
+            plan.collection.source?.path = appState.specFilePath(for: linkedFile, in: targetWorkspaceId)
+        }
 
         let collectionId: UUID
         switch destinationKind {
@@ -781,10 +876,41 @@ struct APIImportView: View {
                   ) else { return }
             windowState.selectWorkspace(targetWorkspaceId)
             collectionId = insertedId
+            if let linkedFile {
+                appState.didImportLinkedSpecFile(linkedFile, to: insertedId, in: targetWorkspaceId)
+            }
+        case .updateCollection:
+            return
+        }
+        if source == .url {
+            appState.recordSpecImport(collectionId, from: result)
         }
 
         revealImportedCollection(collectionId)
         windowState.apiImport = nil
+    }
+
+    /// Update Existing Collection: applies the spec to the chosen collection as one undo step,
+    /// linking it to the spec's URL, or to the file when Keep Updated from This File is on.
+    private func updateCollection(from result: ImportResult) {
+        guard let targetWorkspaceId, let targetCollectionId else { return }
+        var link: OpenAPISync.SpecLink?
+        if source == .url, let url = SpecURLPolicy.link(for: result.sourceURL) {
+            link = .url(url)
+        } else if canKeepFileUpdated, keepsFileUpdated, let fileURL {
+            link = appState.specFileLink(for: fileURL, in: targetWorkspaceId, collectionId: targetCollectionId)
+        }
+        guard let report = appState.updateCollection(targetCollectionId, from: result, link: link, undoWith: windowState.undoRegistrar) else {
+            return
+        }
+        if source == .url {
+            appState.recordSpecImport(targetCollectionId, from: result)
+        }
+        windowState.selectWorkspace(targetWorkspaceId)
+        windowState.apiImport = nil
+        windowState.present(report.wasUpToDate
+            ? .upToDate(report.summary)
+            : .updated(SpecUpdate(collectionId: targetCollectionId, report: report, spec: result)))
     }
 
     /// Expands the new collection and the chain of first folders, and opens the first request.
