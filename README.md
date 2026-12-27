@@ -1,5 +1,7 @@
 <img width="240" alt="relay-logo" src="https://github.com/user-attachments/assets/e45c2950-62a7-4eb3-a675-8a70730aa478" />
 
+[![CI](https://github.com/Triplane/Relay/actions/workflows/ci.yml/badge.svg)](https://github.com/Triplane/Relay/actions/workflows/ci.yml)
+
 ---
 
 <img width="680" alt="scripts" src="https://github.com/user-attachments/assets/a865e279-847b-4956-80e5-42d2c994358e" />
